@@ -61,7 +61,7 @@ input[type=search],.f input,.f select{border:1.5px solid var(--line);background:
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(5,30,18,.55)}
 .f{padding:20px;display:grid;gap:12px}.f label{display:grid;gap:4px;font-size:13px;font-weight:600}
-.f .ck{display:flex;gap:8px;align-items:center}.f .ck input{width:22px;min-height:22px}
+.f [hidden]{display:none!important}.f .ck{display:flex;gap:8px;align-items:center}.f .ck input{width:22px;min-height:22px}
 .act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #login{position:fixed;inset:0;background:var(--g2);display:grid;place-items:center;z-index:9;padding:16px}
 #login .card{width:min(400px,100%);padding:26px}
@@ -100,7 +100,8 @@ const opt=(c,sel,blank)=>(blank?`<option value="">${blank}</option>`:'')+list(c)
 /* Schema cho form và bảng cài đặt */
 const SC={
  areas:{t:'Khu vực',f:[['name','Tên khu vực']]},
- trainers:{t:'User Trainer',f:[['name','Họ tên'],['user','Tên đăng nhập (tự tạo từ họ tên)'],['role','Vai trò','sel',['Trainer','Leader']],['area','Khu vực phụ trách','ref','areas'],['tTarget','Buổi training: mục tiêu/tháng','num'],['tActual','Buổi training: thực tế','num'],['cTarget','Coaching tại shop: mục tiêu','num'],['cActual','Coaching tại shop: thực tế','num']]},
+ trainers:{t:'User Trainer',f:[['name','Họ tên'],['user','Tên đăng nhập (tự tạo từ họ tên)'],['role','Vai trò','sel',['Trainer','Leader']],['area','Khu vực quản lý','ref','areas']]},
+ kpi:{t:'KPI Trainer',f:[['tTarget','Buổi training: mục tiêu/tháng','num'],['tActual','Buổi training: thực tế','num'],['cTarget','Coaching tại shop: mục tiêu','num'],['cActual','Coaching tại shop: thực tế','num']]},
  shops:{t:'Shop',f:[['code','Mã shop'],['name','Tên shop'],['addr','Địa chỉ'],['area','Khu vực','ref','areas'],['type','Loại shop','sel',['Chuỗi lớn','Chuỗi vừa','Nhà mạng','Cửa hàng lẻ']]]},
  pgs:{t:'PG',f:[['code','Mã PG'],['name','Họ tên'],['phone','SĐT'],['shop','Shop','ref','shops'],['area','Khu vực','ref','areas'],['trainer','Trainer phụ trách','ref','trainers'],['start','Ngày vào','date'],['status','Trạng thái','sel',['Đang làm','Nghỉ việc']],['trained','Đã đào tạo hội nhập','ck'],['score','Điểm test gần nhất','num']]},
  tasks:{t:'Hạng mục',f:[['name','Tên hạng mục'],['owner','Trainer phụ trách','ref','trainers'],['area','Khu vực','ref','areas'],['deadline','Deadline','date'],['progress','% hoàn thành','num'],['note','Ghi chú']]},
@@ -143,7 +144,7 @@ function vKpi(){
  const trs=list('trainers').filter(t=>t.role!=='Leader'&&inArea(t));
  const tr=trs.map(t=>{const p=list('pgs').filter(x=>x.trainer===t.id&&x.status==='Đang làm'),d=p.filter(x=>x.trained),s=d.filter(x=>+x.score>0);
   const a=pct(+t.tActual,+t.tTarget),b=pct(+t.cActual,+t.cTarget),c=pct(d.length,p.length),tot=Math.round((Math.min(a,120)+Math.min(b,120)+c)/3);
-  return `<tr><td><b>${esc(t.name)}</b><div class="note">${esc(nm('areas',t.area))}</div></td><td class="n">${esc(t.tActual||0)}/${esc(t.tTarget||0)}</td><td class="n">${esc(t.cActual||0)}/${esc(t.cTarget||0)}</td><td class="n">${d.length}/${p.length}</td><td class="n">${s.length?Math.round(s.reduce((q,x)=>q+ +x.score,0)/s.length):'–'}</td><td style="min-width:140px">${pbar(tot,tot<70)}</td><td class="n"><button class="btn o s" data-ed="trainers:${esc(t.id)}">Cập nhật</button></td></tr>`}).join('');
+  return `<tr><td><b>${esc(t.name)}</b><div class="note">${esc(nm('areas',t.area))}</div></td><td class="n">${esc(t.tActual||0)}/${esc(t.tTarget||0)}</td><td class="n">${esc(t.cActual||0)}/${esc(t.cTarget||0)}</td><td class="n">${d.length}/${p.length}</td><td class="n">${s.length?Math.round(s.reduce((q,x)=>q+ +x.score,0)/s.length):'–'}</td><td style="min-width:140px">${pbar(tot,tot<70)}</td><td class="n"><button class="btn o s" data-ed="kpi:${esc(t.id)}">Cập nhật</button></td></tr>`}).join('');
  return `<h1>Tiến độ KPI</h1><p class="sub">${tk.filter(t=>+t.progress>=100).length}/${tk.length} hạng mục hoàn thành</p>
  <div class="card"><div class="hd"><h2>Hạng mục triển khai</h2><button class="btn s" data-add="tasks">+ Thêm hạng mục</button></div>
  <table class="stack"><thead><tr><th>Hạng mục</th><th>Trainer</th><th>Khu vực</th><th class="n">Deadline</th><th>Hoàn thành</th><th>Trạng thái</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="empty">Chưa có hạng mục.</td></tr>'}</tbody></table></div>
@@ -186,15 +187,16 @@ function vSet(){
 
 /* ---------- Form ---------- */
 function openForm(c,id){
+ const sc=c==='kpi'?SC.kpi:SC[c];if(c==='kpi')c='trainers';
  const d=id?S[c][id]:{...(area?{area}:{}),...(c==='trainers'?{role:'Trainer',tTarget:12,cTarget:20}:{})},dlg=$('#dlg'),f=$('#df');
- f.innerHTML=`<h2>${id?'Sửa':'Thêm'} ${SC[c].t.toLowerCase()}</h2>`+SC[c].f.map(([k,l,t,o])=>{const v=d?.[k]??'';
+ f.innerHTML=`<h2>${id?'Sửa':'Thêm'} ${sc.t.toLowerCase()}${sc===SC.kpi?' · '+esc(d.name):''}</h2>`+sc.f.map(([k,l,t,o])=>{const v=d?.[k]??'';
   if(t==='ck')return `<label class="ck"><input type="checkbox" name="${k}" ${v?'checked':''}>${l}</label>`;
   if(t==='sel')return `<label>${l}<select name="${k}">${o.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
   if(t==='ref')return `<label>${l}<select name="${k}">${opt(o,v,'— Chọn —')}${o==='areas'?'<option value="__new">+ Tạo khu vực mới…</option>':''}</select></label>${o==='areas'?`<label id="na" hidden>Tên khu vực mới<input name="__na" placeholder="VD: Phú Thọ 2"></label>`:''}`;
   return `<label>${l}<input name="${k}" type="${t==='num'?'number':t==='date'?'date':'text'}" value="${esc(v)}"></label>`}).join('')+
   `<p class="note" id="fe"></p><div class="act"><button type="button" class="btn o" id="cx">Huỷ</button><button class="btn">Lưu</button></div>`;
- f.onsubmit=async e=>{e.preventDefault();const o={};SC[c].f.forEach(([k,,t])=>{const el=f.elements[k];o[k]=t==='ck'?el.checked:t==='num'?(el.value===''?0:+el.value):el.value.trim()});
-  if(!o[SC[c].f[0][0]]){$('#fe').textContent='Vui lòng nhập '+SC[c].f[0][1].toLowerCase()+'.';return}
+ f.onsubmit=async e=>{e.preventDefault();const o={...(id?S[c][id]:{})};sc.f.forEach(([k,,t])=>{const el=f.elements[k];o[k]=t==='ck'?el.checked:t==='num'?(el.value===''?0:+el.value):el.value.trim()});
+  if(!o[sc.f[0][0]]&&sc!==SC.kpi){$('#fe').textContent='Vui lòng nhập '+sc.f[0][1].toLowerCase()+'.';return}
   if(c==='trainers'){o.user=id?S.trainers[id].user:slug(o.user||o.name);if(list('trainers').some(t=>t.id!==id&&slug(t.user)===o.user)){$('#fe').textContent='Tên đăng nhập '+o.user+' đã có, vui lòng sửa lại (VD thêm số).';return}}
   if(o.area==='__new'){const n=f.elements.__na.value.trim();if(!n){$('#fe').textContent='Vui lòng nhập tên khu vực mới.';return}
    const ex=list('areas').find(a=>a.name.toLowerCase()===n.toLowerCase());if(ex)o.area=ex.id;else{const sg=slug(n);await save('areas',sg&&!S.areas[sg]?sg:null,{name:n});o.area=lastId}}
@@ -202,7 +204,7 @@ function openForm(c,id){
   try{await save(c,id,o);dlg.close()}catch(err){$('#fe').textContent='Không lưu được: '+(err?.message||err)}};
  $('#cx').onclick=()=>dlg.close();
  const ar=f.elements.area;if(ar&&ar.tagName==='SELECT')ar.onchange=()=>{$('#na').hidden=ar.value!=='__new';if(ar.value==='__new')f.elements.__na.focus()};
- if(c==='trainers'){const n=f.elements.name,u=f.elements.user;if(id){u.readOnly=true}else{let auto=true;n.oninput=()=>{if(auto)u.value=slug(n.value)};u.oninput=()=>{auto=false};$('#fe').textContent='Mật khẩu mặc định: 123456. Trainer tự đổi sau khi đăng nhập.'}}
+ if(c==='trainers'&&sc!==SC.kpi){const n=f.elements.name,u=f.elements.user;if(id){u.readOnly=true}else{let auto=true;n.oninput=()=>{if(auto)u.value=slug(n.value)};u.oninput=()=>{auto=false};$('#fe').textContent='Mật khẩu mặc định: 123456. Trainer tự đổi sau khi đăng nhập.'}}
  dlg.showModal();
 }
 let lastId='';
