@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Training MB1 Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nội bộ, gọn, như bảng theo dõi của phòng đào tạo
+   IDEA: sổ điều hành khu vực, mỗi tab là một trang sổ
+   PICTURE: dải chỉ số lớn + thanh tiến độ theo khu vực, kênh, Trainer
+   COLOUR and TYPE: trắng, xanh OPPO #016C38/#0B5E36, nhấn cam cảnh báo; Montserrat
+   LAYOUT: thanh xanh trên cùng, tab, lưới thẻ số, bảng */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f5,#0e1512);--card:light-dark(#fff,#16201b);--ink:light-dark(#14221b,#e7efe9);--mute:light-dark(#5c6f64,#9db0a5);--line:light-dark(#e1e9e4,#26332c);--g:#016C38;--g2:#0B5E36;--gl:light-dark(#e3f1e9,#173026);--warn:#d9480f;--warnl:light-dark(#fff0e8,#3a2216);--ok:#0f8a4b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+header{background:var(--g2);color:#fff;padding:14px max(4vw,16px) 0}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:.2px}.brand small{font-weight:500;opacity:.8;font-size:13px;margin-left:8px}
+.sp{flex:1}
+.chip{background:rgba(255,255,255,.14);border-radius:99px;padding:6px 12px;font-size:13px;display:flex;gap:8px;align-items:center}
+.chip button{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;padding:0}
+header select{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:6px 10px;min-height:36px}
+header select option{color:#111}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:12px}
+nav a{flex:none;color:#d6ebe0;text-decoration:none;padding:12px 16px;font-weight:600;border-radius:10px 10px 0 0;white-space:nowrap}
+nav a.on{background:var(--bg);color:var(--g)}
+main{padding:22px max(4vw,16px) 48px;max-width:1320px;margin:0 auto}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 4px;text-wrap:balance}
+h2{font-size:17px;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tile b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;color:var(--g);line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--mute)}.tile.w b{color:var(--warn)}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.hd h2{margin:0;flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.bar{height:8px;background:var(--gl);border-radius:9px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--g);border-radius:9px}
+.bar.w i{background:var(--warn)}
+.pc{display:flex;align-items:center;gap:8px}.pc .bar{flex:1}.pc em{font-style:normal;font-size:13px;width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--gl);color:var(--g);white-space:nowrap}
+.tag.w{background:var(--warnl);color:var(--warn)}.tag.m{background:var(--line);color:var(--mute)}
+.btn{border:0;background:var(--g);color:#fff;font-weight:600;border-radius:10px;padding:0 16px;min-height:40px;cursor:pointer}
+.btn.o{background:none;color:var(--g);border:1.5px solid var(--g)}.btn.s{min-height:32px;padding:0 10px;font-size:13px}
+.btn.x{background:none;color:var(--warn);border:1.5px solid var(--warn)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #6fcf97;outline-offset:2px}
+.rows{display:grid;gap:10px}.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.row b{font-variant-numeric:tabular-nums;font-size:13px}
+.alert .tag{flex:none;align-self:flex-start}.alert{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.alert:last-child{border:0}
+.sbt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.sbt button{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:0 16px;min-height:40px;font-weight:600;cursor:pointer}
+.sbt button.on{background:var(--g);color:#fff;border-color:var(--g)}
+input[type=search],.f input,.f select{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:42px;font-size:16px;width:100%}
+.note{font-size:12px;color:var(--mute)}
+.banner{background:var(--warnl);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:14px}
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(5,30,18,.55)}
+.f{padding:20px;display:grid;gap:12px}.f label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.f .ck{display:flex;gap:8px;align-items:center}.f .ck input{width:22px;min-height:22px}
+.act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#login{position:fixed;inset:0;background:var(--g2);display:grid;place-items:center;z-index:9;padding:16px}
+#login .card{width:min(400px,100%);padding:26px}
+.empty{color:var(--mute);text-align:center;padding:24px;font-size:14px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td:empty{display:none}.row{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<div id="login"><form class="card f" id="lf"><div><h1 style="color:var(--g)">Training MB1</h1><p class="sub">Đăng nhập để vào dashboard</p></div>
+<label>Tên đăng nhập<input id="lu" autocomplete="username" autocapitalize="none" placeholder="VD: tranminhduc"></label><label>Mật khẩu<input id="lp" type="password" autocomplete="current-password"></label>
+<p class="note" id="lmsg"></p><button class="btn" id="lb">Vào dashboard</button><p class="note">Lần đầu đăng nhập dùng mật khẩu mặc định 123456, sau đó bấm “Đổi mật khẩu” ở góc trên.</p></form></div>
+<header><div class="top"><div class="brand">OPPO Training<small>Miền Bắc 1</small></div><div class="sp"></div>
+<select id="af" aria-label="Lọc khu vực"></select><div class="chip"><span id="who"></span><button id="pw">Đổi mật khẩu</button><button id="out">Đăng xuất</button></div></div>
+<nav id="nav"><a href="#tong-quan">Tổng quan</a><a href="#kpi">Tiến độ KPI</a><a href="#xay-kenh">Xây kênh TikTok</a><a href="#cai-dat">Cài đặt</a></nav></header>
+<main id="m"></main>
+<dialog id="dlg"><form class="f" id="df"></form></dialog>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
+<script>{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('vi-VN');
+const d0=new Date(),TODAY=`${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}-${String(d0.getDate()).padStart(2,'0')}`;
+const COLS=['areas','trainers','shops','pgs','tasks','channels'];
+const S={};COLS.forEach(c=>S[c]={});
+let db=null,live=true,me=null,area='',tab='tong-quan',sset='pgs',q='';
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const slug=s=>String(s||'').replace(/đ/g,'d').replace(/Đ/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const nm=(c,id)=>S[c][id]?.name||'';
+const list=c=>Object.entries(S[c]).map(([id,d])=>({id,...d}));
+const inArea=x=>!area||x.area===area;
+const status=t=>+t.progress>=100?['Hoàn thành','']:(t.deadline&&t.deadline<TODAY?['Trễ hạn','w']:['Đang làm','m']);
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const pbar=(v,w)=>`<div class="pc"><div class="bar ${w?'w':''}"><i style="width:${Math.min(100,Math.max(0,v))}%"></i></div><em>${v}%</em></div>`;
+const opt=(c,sel,blank)=>(blank?`<option value="">${blank}</option>`:'')+list(c).map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('');
+
+/* Schema cho form và bảng cài đặt */
+const SC={
+ areas:{t:'Khu vực',f:[['name','Tên khu vực']]},
+ trainers:{t:'User Trainer',f:[['name','Họ tên'],['user','Tên đăng nhập (tự tạo từ họ tên)'],['role','Vai trò','sel',['Trainer','Leader']],['area','Khu vực phụ trách','ref','areas'],['tTarget','Buổi training: mục tiêu/tháng','num'],['tActual','Buổi training: thực tế','num'],['cTarget','Coaching tại shop: mục tiêu','num'],['cActual','Coaching tại shop: thực tế','num']]},
+ shops:{t:'Shop',f:[['code','Mã shop'],['name','Tên shop'],['addr','Địa chỉ'],['area','Khu vực','ref','areas'],['type','Loại shop','sel',['Chuỗi lớn','Chuỗi vừa','Nhà mạng','Cửa hàng lẻ']]]},
+ pgs:{t:'PG',f:[['code','Mã PG'],['name','Họ tên'],['phone','SĐT'],['shop','Shop','ref','shops'],['area','Khu vực','ref','areas'],['trainer','Trainer phụ trách','ref','trainers'],['start','Ngày vào','date'],['status','Trạng thái','sel',['Đang làm','Nghỉ việc']],['trained','Đã đào tạo hội nhập','ck'],['score','Điểm test gần nhất','num']]},
+ tasks:{t:'Hạng mục',f:[['name','Tên hạng mục'],['owner','Trainer phụ trách','ref','trainers'],['area','Khu vực','ref','areas'],['deadline','Deadline','date'],['progress','% hoàn thành','num'],['note','Ghi chú']]},
+ channels:{t:'Kênh TikTok',f:[['name','Tên kênh'],['handle','ID kênh (@...)'],['pg','PG sở hữu','ref','pgs'],['area','Khu vực','ref','areas'],['followers','Follower hiện tại','num'],['prev','Follower tuần trước','num'],['videos','Số video/tuần','num'],['views','Lượt xem tuần','num'],['updated','Ngày cập nhật','date']]}
+};
+
+/* ---------- Render ---------- */
+function render(){
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+tab));
+ const af=$('#af');af.innerHTML=opt('areas',area,'Tất cả khu vực');af.disabled=me&&me.role!=='Leader';
+ const v={'tong-quan':vOverview,'kpi':vKpi,'xay-kenh':vKenh,'cai-dat':vSet}[tab]||vOverview;
+ $('#m').innerHTML=(errMsg?`<div class="banner">${esc(errMsg)}</div>`:'')+v();
+}
+function vOverview(){
+ const pg=list('pgs').filter(inArea),act=pg.filter(p=>p.status==='Đang làm'),tr=act.filter(p=>p.trained);
+ const sc=tr.filter(p=>+p.score>0),avg=sc.length?Math.round(sc.reduce((s,p)=>s+ +p.score,0)/sc.length):0;
+ const ch=list('channels').filter(inArea),fol=ch.reduce((s,c)=>s+ +c.followers,0),prev=ch.reduce((s,c)=>s+ +c.prev,0);
+ const tk=list('tasks').filter(inArea),late=tk.filter(t=>status(t)[0]==='Trễ hạn');
+ const kp=tk.length?Math.round(tk.reduce((s,t)=>s+Math.min(100,+t.progress),0)/tk.length):0;
+ const areas=list('areas').filter(a=>!area||a.id===area);
+ const rowsA=areas.map(a=>{const p=list('pgs').filter(x=>x.area===a.id&&x.status==='Đang làm'),t=p.filter(x=>x.trained),s=t.filter(x=>+x.score>0);
+  const c=list('channels').filter(x=>x.area===a.id);const tt=list('tasks').filter(x=>x.area===a.id);
+  return `<tr><td><b>${esc(a.name)}</b></td><td class="n">${p.length}</td><td class="n">${list('shops').filter(x=>x.area===a.id).length}</td><td>${pbar(pct(t.length,p.length))}</td><td class="n">${s.length?Math.round(s.reduce((q,x)=>q+ +x.score,0)/s.length):'–'}</td><td>${pbar(tt.length?Math.round(tt.reduce((q,x)=>q+Math.min(100,+x.progress),0)/tt.length):0)}</td><td class="n">${fmt(c.reduce((q,x)=>q+ +x.followers,0))}</td></tr>`}).join('');
+ const al=[...late.map(t=>`<div class="alert"><span class="tag w">Trễ hạn</span><span>${esc(t.name)} · ${esc(nm('areas',t.area))} · ${esc(nm('trainers',t.owner))} (${esc(t.progress)}%)</span></div>`),
+  ...act.filter(p=>!p.trained).map(p=>`<div class="alert"><span class="tag w">Chưa đào tạo</span><span>${esc(p.name)} · ${esc(nm('shops',p.shop))}</span></div>`),
+  ...act.filter(p=>p.trained&&+p.score>0&&+p.score<75).map(p=>`<div class="alert"><span class="tag m">Điểm thấp</span><span>${esc(p.name)} · ${esc(p.score)} điểm</span></div>`)].join('');
+ return `<h1>Tổng quan ${area?esc(nm('areas',area)):'Miền Bắc 1'}</h1><p class="sub">${tr.length}/${act.length} PG đang làm đã đào tạo · ${late.length} hạng mục trễ hạn · cập nhật ${TODAY.split('-').reverse().join('/')}</p>
+ <div class="tiles"><div class="tile"><b>${act.length}</b><span>PG đang làm (${pg.length-act.length} nghỉ việc)</span></div>
+ <div class="tile"><b>${pct(tr.length,act.length)}%</b><span>PG đã đào tạo hội nhập</span></div>
+ <div class="tile"><b>${avg||'–'}</b><span>Điểm test trung bình</span></div>
+ <div class="tile"><b>${kp}%</b><span>Tiến độ hạng mục TB</span></div>
+ <div class="tile"><b>${fmt(fol)}</b><span>Follower TikTok (+${fmt(fol-prev)} tuần)</span></div>
+ <div class="tile ${late.length?'w':''}"><b>${late.length}</b><span>Hạng mục trễ hạn</span></div></div>
+ <div class="grid"><div class="card"><h2>Theo khu vực</h2><table class="stack"><thead><tr><th>Khu vực</th><th class="n">PG</th><th class="n">Shop</th><th>Đã đào tạo</th><th class="n">Điểm TB</th><th>Tiến độ hạng mục</th><th class="n">Follower</th></tr></thead><tbody>${rowsA||'<tr><td colspan="7" class="empty">Chưa có khu vực. Vào Cài đặt để tạo.</td></tr>'}</tbody></table></div>
+ <div class="card"><h2>Cần xử lý</h2>${al||'<p class="empty">Không có cảnh báo.</p>'}</div></div>`;
+}
+function vKpi(){
+ const tk=list('tasks').filter(inArea).sort((a,b)=>(a.deadline||'').localeCompare(b.deadline||''));
+ const rows=tk.map(t=>{const [s,c]=status(t);return `<tr><td><b>${esc(t.name)}</b>${t.note?`<div class="note">${esc(t.note)}</div>`:''}</td><td>${esc(nm('trainers',t.owner))}</td><td>${esc(nm('areas',t.area))}</td><td class="n">${esc((t.deadline||'').split('-').reverse().join('/'))}</td><td style="min-width:140px">${pbar(+t.progress||0,c==='w')}</td><td><span class="tag ${c}">${s}</span></td><td class="n"><button class="btn o s" data-ed="tasks:${esc(t.id)}">Sửa</button></td></tr>`}).join('');
+ const trs=list('trainers').filter(t=>t.role!=='Leader'&&inArea(t));
+ const tr=trs.map(t=>{const p=list('pgs').filter(x=>x.trainer===t.id&&x.status==='Đang làm'),d=p.filter(x=>x.trained),s=d.filter(x=>+x.score>0);
+  const a=pct(+t.tActual,+t.tTarget),b=pct(+t.cActual,+t.cTarget),c=pct(d.length,p.length),tot=Math.round((Math.min(a,120)+Math.min(b,120)+c)/3);
+  return `<tr><td><b>${esc(t.name)}</b><div class="note">${esc(nm('areas',t.area))}</div></td><td class="n">${esc(t.tActual||0)}/${esc(t.tTarget||0)}</td><td class="n">${esc(t.cActual||0)}/${esc(t.cTarget||0)}</td><td class="n">${d.length}/${p.length}</td><td class="n">${s.length?Math.round(s.reduce((q,x)=>q+ +x.score,0)/s.length):'–'}</td><td style="min-width:140px">${pbar(tot,tot<70)}</td><td class="n"><button class="btn o s" data-ed="trainers:${esc(t.id)}">Cập nhật</button></td></tr>`}).join('');
+ return `<h1>Tiến độ KPI</h1><p class="sub">${tk.filter(t=>+t.progress>=100).length}/${tk.length} hạng mục hoàn thành</p>
+ <div class="card"><div class="hd"><h2>Hạng mục triển khai</h2><button class="btn s" data-add="tasks">+ Thêm hạng mục</button></div>
+ <table class="stack"><thead><tr><th>Hạng mục</th><th>Trainer</th><th>Khu vực</th><th class="n">Deadline</th><th>Hoàn thành</th><th>Trạng thái</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="empty">Chưa có hạng mục.</td></tr>'}</tbody></table></div>
+ <div class="card"><div class="hd"><h2>KPI Trainer tháng này</h2></div>
+ <table class="stack"><thead><tr><th>Trainer</th><th class="n">Buổi training</th><th class="n">Coaching shop</th><th class="n">PG đã đào tạo</th><th class="n">Điểm TB PG</th><th>Tổng KPI</th><th></th></tr></thead><tbody>${tr||'<tr><td colspan="7" class="empty">Chưa có Trainer.</td></tr>'}</tbody></table>
+ <p class="note">Tổng KPI = trung bình của % buổi training, % coaching và % PG đã đào tạo (mỗi chỉ số tối đa 120%). Dưới 70% tô cam.</p></div>`;
+}
+function vKenh(){
+ const ch=list('channels').filter(inArea).sort((a,b)=>b.followers-a.followers);
+ const fol=ch.reduce((s,c)=>s+ +c.followers,0),prev=ch.reduce((s,c)=>s+ +c.prev,0),vw=ch.reduce((s,c)=>s+ +c.views,0),vd=ch.reduce((s,c)=>s+ +c.videos,0);
+ const mx=Math.max(1,...ch.map(c=>+c.followers));
+ const rank=ch.slice(0,8).map(c=>`<div class="row"><span>${esc(c.name)}</span><div class="bar"><i style="width:${pct(+c.followers,mx)}%"></i></div><b>${fmt(c.followers)}</b></div>`).join('');
+ const rows=ch.map(c=>{const g=+c.prev?Math.round((c.followers-c.prev)/c.prev*100):0;return `<tr><td><b>${esc(c.name)}</b><div class="note">${esc(c.handle)}</div></td><td>${esc(nm('pgs',c.pg))}</td><td>${esc(nm('areas',c.area))}</td><td class="n">${fmt(c.followers)}</td><td class="n"><span class="tag ${g<0?'w':''}">${g>=0?'+':''}${g}%</span></td><td class="n">${esc(c.videos)}</td><td class="n">${fmt(c.views)}</td><td class="n">${esc((c.updated||'').split('-').reverse().join('/'))}</td><td class="n"><button class="btn o s" data-ed="channels:${esc(c.id)}">Sửa</button></td></tr>`}).join('');
+ const actPg=list('pgs').filter(p=>inArea(p)&&p.status==='Đang làm').length;
+ return `<h1>Xây kênh TikTok</h1><p class="sub">${ch.length} kênh trên ${actPg} PG đang làm (${pct(ch.length,actPg)}% phủ kênh)</p>
+ <div class="tiles"><div class="tile"><b>${ch.length}</b><span>Kênh đang hoạt động</span></div><div class="tile"><b>${fmt(fol)}</b><span>Tổng follower</span></div>
+ <div class="tile"><b>+${pct(fol-prev,prev)}%</b><span>Tăng trưởng tuần (+${fmt(fol-prev)})</span></div><div class="tile"><b>${fmt(vw)}</b><span>Lượt xem tuần</span></div><div class="tile"><b>${vd}</b><span>Video đăng tuần</span></div></div>
+ <div class="grid"><div class="card"><div class="hd"><h2>Danh sách kênh</h2><button class="btn s" data-add="channels">+ Thêm kênh</button></div><table class="stack"><thead><tr><th>Kênh</th><th>PG</th><th>Khu vực</th><th class="n">Follower</th><th class="n">Tăng tuần</th><th class="n">Video/tuần</th><th class="n">View tuần</th><th class="n">Cập nhật</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="empty">Chưa có kênh.</td></tr>'}</tbody></table></div>
+ <div class="card"><h2>Top follower</h2><div class="rows">${rank||'<p class="empty">Chưa có dữ liệu.</p>'}</div></div></div>`;
+}
+function vSet(){
+ const lead=me?.role==='Leader';
+ const tabs=[['trainers','User Trainer'],['areas','Khu vực'],['pgs','Dữ liệu PG'],['shops','Dữ liệu shop']];
+ const cfg={trainers:[['name'],['user'],['role'],['area','areas']],areas:[['name'],['_tr'],['_pg'],['_sh']],pgs:[['code'],['name'],['phone'],['shop','shops'],['area','areas'],['trainer','trainers'],['status'],['trained']],shops:[['code'],['name'],['addr'],['area','areas'],['type']]}[sset];
+ const lab=k=>({_tr:'Trainer phụ trách',_pg:'Số PG',_sh:'Số shop'})[k]||SC[sset].f.find(f=>f[0]===k)[1];
+ const vir=(k,r)=>k==='_tr'?list('trainers').filter(t=>t.area===r.id).map(t=>t.name).join(', ')||'Chưa có':k==='_pg'?list('pgs').filter(x=>x.area===r.id).length:list('shops').filter(x=>x.area===r.id).length;
+ let rows=list(sset);if(sset!=='areas'&&sset!=='trainers')rows=rows.filter(inArea);
+ if(q)rows=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
+ rows.sort((a,b)=>String(a.code||a.name).localeCompare(String(b.code||b.name),'vi'));
+ const body=rows.map(r=>`<tr>${cfg.map(([k,ref])=>`<td>${k==='trained'?(r[k]?'<span class="tag">Đã ĐT</span>':'<span class="tag w">Chưa</span>'):esc(k[0]==='_'?vir(k,r):ref?nm(ref,r[k]):r[k])}</td>`).join('')}<td class="n">${lead||sset==='pgs'?`<button class="btn o s" data-ed="${sset}:${esc(r.id)}">Sửa</button> `:''}${lead?`<button class="btn x s" data-del="${sset}:${esc(r.id)}">Xoá</button>`:''}</td></tr>`).join('');
+ const csv=sset==='pgs'||sset==='shops';
+ return `<h1>Cài đặt</h1><p class="sub">Thiết lập dữ liệu đầu vào cho toàn dashboard${lead?'':'. Tài khoản Trainer chỉ được sửa PG.'}</p>
+ <div class="sbt">${tabs.map(([k,l])=>`<button data-ss="${k}" class="${k===sset?'on':''}">${l} (${Object.keys(S[k]).length})</button>`).join('')}</div>
+ <div class="card"><div class="hd"><h2>${SC[sset].t}</h2><input type="search" id="q" placeholder="Tìm kiếm…" value="${esc(q)}" style="max-width:240px">
+ ${lead||sset==='pgs'?`<button class="btn s" data-add="${sset}">+ Thêm</button>`:''}${csv&&lead?`<label class="btn o s" style="display:inline-flex;align-items:center">Nhập CSV<input type="file" id="csv" accept=".csv,text/csv" hidden></label><button class="btn o s" id="cp">Copy CSV</button>`:''}</div>
+ <div class="scroll"><table class="stack"><thead><tr>${cfg.map(([k])=>`<th>${lab(k)}</th>`).join('')}<th></th></tr></thead><tbody>${body||`<tr><td colspan="${cfg.length+1}" class="empty">Chưa có dữ liệu.</td></tr>`}</tbody></table></div>
+ ${csv?`<p class="note">CSV: dòng đầu là tiêu đề, dùng đúng tên cột như form (VD: ${SC[sset].f.map(f=>f[1]).slice(0,5).join(', ')}…). Khu vực, shop, Trainer ghi bằng tên.</p>`:''}
+ ${sset==='trainers'?'<p class="note">Tên đăng nhập tự tạo từ họ tên (viết liền, không dấu), không sửa được sau khi tạo. Mật khẩu mặc định 123456, mỗi người tự đổi trong dashboard.</p>':''}${sset==='areas'?'<p class="note">Tạo khu vực ở đây, hoặc tạo nhanh ngay trong form Trainer (chọn “+ Tạo khu vực mới”).</p>':''}</div>`;
+}
+
+/* ---------- Form ---------- */
+function openForm(c,id){
+ const d=id?S[c][id]:{...(area?{area}:{}),...(c==='trainers'?{role:'Trainer',tTarget:12,cTarget:20}:{})},dlg=$('#dlg'),f=$('#df');
+ f.innerHTML=`<h2>${id?'Sửa':'Thêm'} ${SC[c].t.toLowerCase()}</h2>`+SC[c].f.map(([k,l,t,o])=>{const v=d?.[k]??'';
+  if(t==='ck')return `<label class="ck"><input type="checkbox" name="${k}" ${v?'checked':''}>${l}</label>`;
+  if(t==='sel')return `<label>${l}<select name="${k}">${o.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
+  if(t==='ref')return `<label>${l}<select name="${k}">${opt(o,v,'— Chọn —')}${o==='areas'?'<option value="__new">+ Tạo khu vực mới…</option>':''}</select></label>${o==='areas'?`<label id="na" hidden>Tên khu vực mới<input name="__na" placeholder="VD: Phú Thọ 2"></label>`:''}`;
+  return `<label>${l}<input name="${k}" type="${t==='num'?'number':t==='date'?'date':'text'}" value="${esc(v)}"></label>`}).join('')+
+  `<p class="note" id="fe"></p><div class="act"><button type="button" class="btn o" id="cx">Huỷ</button><button class="btn">Lưu</button></div>`;
+ f.onsubmit=async e=>{e.preventDefault();const o={};SC[c].f.forEach(([k,,t])=>{const el=f.elements[k];o[k]=t==='ck'?el.checked:t==='num'?(el.value===''?0:+el.value):el.value.trim()});
+  if(!o[SC[c].f[0][0]]){$('#fe').textContent='Vui lòng nhập '+SC[c].f[0][1].toLowerCase()+'.';return}
+  if(c==='trainers'){o.user=id?S.trainers[id].user:slug(o.user||o.name);if(list('trainers').some(t=>t.id!==id&&slug(t.user)===o.user)){$('#fe').textContent='Tên đăng nhập '+o.user+' đã có, vui lòng sửa lại (VD thêm số).';return}}
+  if(o.area==='__new'){const n=f.elements.__na.value.trim();if(!n){$('#fe').textContent='Vui lòng nhập tên khu vực mới.';return}
+   const ex=list('areas').find(a=>a.name.toLowerCase()===n.toLowerCase());if(ex)o.area=ex.id;else{const sg=slug(n);await save('areas',sg&&!S.areas[sg]?sg:null,{name:n});o.area=lastId}}
+  if(c==='pgs'&&o.shop&&!o.area)o.area=S.shops[o.shop]?.area||'';
+  try{await save(c,id,o);dlg.close()}catch(err){$('#fe').textContent='Không lưu được: '+(err?.message||err)}};
+ $('#cx').onclick=()=>dlg.close();
+ const ar=f.elements.area;if(ar&&ar.tagName==='SELECT')ar.onchange=()=>{$('#na').hidden=ar.value!=='__new';if(ar.value==='__new')f.elements.__na.focus()};
+ if(c==='trainers'){const n=f.elements.name,u=f.elements.user;if(id){u.readOnly=true}else{let auto=true;n.oninput=()=>{if(auto)u.value=slug(n.value)};u.oninput=()=>{auto=false};$('#fe').textContent='Mật khẩu mặc định: 123456. Trainer tự đổi sau khi đăng nhập.'}}
+ dlg.showModal();
+}
+let lastId='';
+async function save(c,id,o){
+ const nid=id||(c[0]+Date.now().toString(36)+Math.random().toString(36).slice(2,6));lastId=nid;
+ const {error}=await db.from('items').upsert({col:c,id:nid,data:o,updated_at:new Date().toISOString()});
+ if(error)throw new Error(error.message);
+ S[c][nid]=o;
+ if(c==='trainers'&&!id)await makeAccount(o.user);
+ render();
+}
+async function del(c,id){
+ const {error}=await db.from('items').delete().eq('col',c).eq('id',id);
+ if(error){alertNote('Không xoá được: '+error.message);return}
+ delete S[c][id];render();
+}
+async function makeAccount(user){
+ const tmp=supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'mb1-tmp'}});
+ const {error}=await tmp.auth.signUp({email:mail(user),password:'123456'});
+ if(error&&!/registered|exists/i.test(error.message))alertNote('Đã lưu Trainer nhưng chưa tạo được tài khoản đăng nhập: '+error.message);
+}
+function confirmDel(c,id){const f=$('#df');f.innerHTML=`<h2>Xoá ${esc(S[c][id]?.name||'')}?</h2><p class="note">Thao tác này không hoàn tác được.</p><div class="act"><button type="button" class="btn o" id="cx">Huỷ</button><button class="btn x">Xoá</button></div>`;
+ f.onsubmit=async e=>{e.preventDefault();await del(c,id);$('#dlg').close()};$('#cx').onclick=()=>$('#dlg').close();$('#dlg').showModal()}
+
+/* ---------- CSV ---------- */
+function parseCSV(t){const out=[];let row=[],cur='',qt=false;for(let i=0;i<t.length;i++){const ch=t[i];if(qt){if(ch==='"'&&t[i+1]==='"'){cur+='"';i++}else if(ch==='"')qt=false;else cur+=ch}else if(ch==='"')qt=true;else if(ch===','||ch===';'){row.push(cur);cur=''}else if(ch==='\n'){row.push(cur);out.push(row);row=[];cur=''}else if(ch!=='\r')cur+=ch}if(cur||row.length){row.push(cur);out.push(row)}return out.filter(r=>r.some(x=>x.trim()))}
+const byName=(c,v)=>{v=String(v).trim().toLowerCase();return list(c).find(x=>x.name.toLowerCase()===v||String(x.code||'').toLowerCase()===v)?.id||''};
+async function importCSV(file){
+ const rows=parseCSV((await file.text()).replace(/^﻿/,''));if(rows.length<2)return;
+ const hd=rows[0].map(h=>h.trim().toLowerCase()),F=SC[sset].f;let n=0;
+ for(const r of rows.slice(1)){const o={};F.forEach(([k,l,t,opt])=>{const i=hd.findIndex(h=>h===l.toLowerCase()||h===k.toLowerCase());let v=i<0?'':(r[i]||'').trim();
+  if(t==='ref')v=byName(opt,v);if(t==='num')v=+v||0;if(t==='ck')v=/^(1|x|có|co|true|đã)/i.test(v);o[k]=v});
+  if(c0(o))continue;const ex=list(sset).find(x=>x.code&&x.code===o.code);await save(sset,ex?.id,o);n++}
+ alertNote(`Đã nhập ${n} dòng.`);
+ function c0(o){return !o[F[0][0]]}
+}
+function toCSV(){const F=SC[sset].f;const cell=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+ return [F.map(f=>cell(f[1])).join(',')].concat(list(sset).map(r=>F.map(([k,,t,o])=>cell(t==='ref'?nm(o,r[k]):t==='ck'?(r[k]?'Có':''):r[k])).join(','))).join('\n')}
+function alertNote(t){const f=$('#df');f.innerHTML=`<h2>${esc(t)}</h2><div class="act"><button class="btn">OK</button></div>`;f.onsubmit=e=>{e.preventDefault();$('#dlg').close()};$('#dlg').showModal()}
+
+/* ---------- Events ---------- */
+$('#m').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ed){const [c,id]=b.dataset.ed.split(':');openForm(c,id)}
+ else if(b.dataset.add)openForm(b.dataset.add);
+ else if(b.dataset.del){const [c,id]=b.dataset.del.split(':');confirmDel(c,id)}
+ else if(b.dataset.ss){sset=b.dataset.ss;q='';render()}
+ else if(b.id==='cp'){try{await navigator.clipboard.writeText(toCSV());b.textContent='Đã copy'}catch(_){alertNote('Trình duyệt chặn copy.')}}});
+$('#m').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)}});
+$('#m').addEventListener('change',e=>{if(e.target.id==='csv'&&e.target.files[0])importCSV(e.target.files[0])});
+$('#af').onchange=e=>{area=e.target.value;LS.set('mb1-area',area);render()};
+function route(){const h=location.hash.slice(1);tab=['tong-quan','kpi','xay-kenh','cai-dat'].includes(h)?h:'tong-quan';render()}
+addEventListener('hashchange',route);
+
+/* ---------- Login ---------- */
+const CFG=window.MB1_CONFIG||{};let errMsg='';
+const mail=u=>slug(u)+'@'+(CFG.emailDomain||'mb1dashboard.app');
+const lmsg=t=>$('#lmsg').textContent=t;
+if(!CFG.url||!CFG.anonKey||!window.supabase){lmsg('Chưa cấu hình Supabase: mở file config.js và điền url, anonKey.');$('#lb').disabled=true}
+else db=supabase.createClient(CFG.url,CFG.anonKey);
+async function loadAll(){
+ const o={};COLS.forEach(c=>o[c]={});
+ for(let from=0;;from+=1000){const {data,error}=await db.from('items').select('col,id,data').range(from,from+999);
+  if(error)throw new Error(error.message);data.forEach(r=>{if(o[r.col])o[r.col][r.id]=r.data});if(data.length<1000)break}
+ COLS.forEach(c=>S[c]=o[c]);
+}
+async function boot(){
+ const {data:{session}}=await db.auth.getSession();if(!session)return;
+ const user=session.user.email.split('@')[0];lmsg('Đang tải dữ liệu…');
+ const {data:st,error:e1}=await db.rpc('mb1_state');
+ if(e1){lmsg('Lỗi kết nối: '+e1.message);return}
+ if(st==='empty'){const {error}=await db.from('items').insert({col:'trainers',id:'t0',data:{name:user,user,role:'Leader',area:''}});
+  if(error){lmsg('Không khởi tạo được Leader: '+error.message);return}}
+ else if(st!=='member'){lmsg('Tài khoản '+user+' chưa được Leader tạo trong mục Cài đặt.');await db.auth.signOut();return}
+ try{await loadAll()}catch(e){lmsg('Lỗi tải dữ liệu: '+e.message);return}
+ const u=list('trainers').find(t=>slug(t.user)===user);
+ me=u||{name:user,role:'Leader'};area=me.role==='Leader'?(LS.get('mb1-area')||''):(me.area||'');
+ $('#who').textContent=me.name;$('#login').style.display='none';lmsg('');route();
+}
+$('#lf').onsubmit=async e=>{e.preventDefault();if(!db)return;const email=mail($('#lu').value),password=$('#lp').value;
+ if(!slug($('#lu').value)||!password){lmsg('Nhập tên đăng nhập và mật khẩu.');return}
+ $('#lb').disabled=true;lmsg('Đang đăng nhập…');
+ let {error}=await db.auth.signInWithPassword({email,password});
+ if(error&&password==='123456'){const r=await db.auth.signUp({email,password});if(!r.error&&!r.data.session)({error}=await db.auth.signInWithPassword({email,password}));else error=r.error}
+ $('#lb').disabled=false;
+ if(error){lmsg(/confirm/i.test(error.message)?'Supabase đang bật xác nhận email, cần tắt “Confirm email”.':'Sai tên đăng nhập hoặc mật khẩu.');return}
+ boot()};
+$('#out').onclick=async()=>{await db.auth.signOut();me=null;$('#lp').value='';$('#login').style.display='grid';lmsg('')};
+$('#pw').onclick=()=>{const f=$('#df');f.innerHTML=`<h2>Đổi mật khẩu</h2><label>Mật khẩu mới (ít nhất 6 ký tự)<input name="p1" type="password" autocomplete="new-password"></label><label>Nhập lại<input name="p2" type="password" autocomplete="new-password"></label><p class="note" id="fe"></p><div class="act"><button type="button" class="btn o" id="cx">Huỷ</button><button class="btn">Lưu</button></div>`;
+ f.onsubmit=async e=>{e.preventDefault();const a=f.elements.p1.value;if(a.length<6||a!==f.elements.p2.value){$('#fe').textContent='Mật khẩu chưa khớp hoặc quá ngắn.';return}
+  const {error}=await db.auth.updateUser({password:a});if(error){$('#fe').textContent=error.message;return}$('#dlg').close();alertNote('Đã đổi mật khẩu.')};
+ $('#cx').onclick=()=>$('#dlg').close();$('#dlg').showModal()};
+async function refresh(){if(!me||$('#dlg').open)return;try{await loadAll();errMsg=''}catch(e){errMsg='Mất kết nối dữ liệu: '+e.message}render()}
+setInterval(refresh,60000);addEventListener('focus',refresh);
+if(db)boot();
+}</script></body></html>
