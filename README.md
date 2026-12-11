@@ -13,3 +13,9 @@ Trang tĩnh (GitHub Pages) + dữ liệu và đăng nhập trên Supabase.
 - Tên đăng nhập = họ tên viết liền không dấu (VD: `tranminhduc`), mật khẩu mặc định `123456`.
 - Nếu chưa chạy `seed.sql`: người đăng nhập đầu tiên tự trở thành Leader.
 - Chỉ người có tên trong danh sách User Trainer mới đọc được dữ liệu (RLS).
+
+## Chạy local trên máy (không cần Supabase)
+- Mở thẳng file `index.html` (bấm đúp) hoặc chạy bằng Live Server (localhost): dashboard tự chuyển sang **chế độ LOCAL**, dữ liệu lưu trong trình duyệt của máy, có sẵn dữ liệu mẫu.
+- Đăng nhập: `nguyentuanlinh` / `123456`.
+- Xoá dữ liệu local: F12 > Application > Local Storage > xoá các khoá `mb1-local-*`.
+- Bản trên GitHub Pages (https) vẫn dùng Supabase như cũ.
