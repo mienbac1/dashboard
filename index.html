@@ -88,6 +88,7 @@ const fmt=n=>Number(n||0).toLocaleString('vi-VN');
 const d0=new Date(),TODAY=`${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}-${String(d0.getDate()).padStart(2,'0')}`;
 const COLS=['areas','trainers','shops','pgs','tasks','channels'];
 const S={};COLS.forEach(c=>S[c]={});
+let TT=null;
 let db=null,live=true,me=null,area='',tab='tong-quan',sset='pgs',q='';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const slug=s=>String(s||'').replace(/đ/g,'d').replace(/Đ/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -156,18 +157,24 @@ function vKpi(){
  <table class="stack"><thead><tr><th>Trainer</th><th>Khu vực</th><th>Hạng sao</th><th class="n">Tổng điểm tích lũy</th><th class="n">Tháng gần nhất</th></tr></thead><tbody>${tr||'<tr><td colspan="5" class="empty">Chưa có Trainer.</td></tr>'}</tbody></table>
  <p class="note">Nguồn: ERP › Đào tạo › Trainer 5 sao${trs[0]&&trs[0].syncedAt?', cập nhật '+esc(trs[0].syncedAt.split('-').reverse().join('/')):''}. Điểm tháng tối đa 100: Đào tạo PG 30, Đào tạo đối tác 20, Truyền thông OPPO Family 20, Năng lực huấn luyện 20 (chấm cuối quý), Bài test 10.</p></div>`;
 }
+function ttStat(){
+ if(!TT||!TT.video)return null;const moc=new Date(Date.now()+7*3600e3-7*864e5).toISOString().slice(0,10),o={};
+ TT.video.forEach(v=>{if(!v.t||v.d<moc)return;const s=o[v.h]||(o[v.h]={v:0,n:0});s.v++;s.n+=+v.n||0});return o;
+}
 function vKenh(){
- const ch=list('channels').filter(inArea).sort((a,b)=>b.followers-a.followers);
+ const tt=ttStat(),hk=c=>String(c.handle||'').replace(/^@/,'').toLowerCase();
+ const ch=list('channels').filter(inArea).map(c=>tt?{...c,videos:(tt[hk(c)]||{}).v||0,views:(tt[hk(c)]||{}).n||0}:c).sort((a,b)=>b.followers-a.followers||b.views-a.views);
  const fol=ch.reduce((s,c)=>s+ +c.followers,0),prev=ch.reduce((s,c)=>s+ +c.prev,0),vw=ch.reduce((s,c)=>s+ +c.views,0),vd=ch.reduce((s,c)=>s+ +c.videos,0);
- const mx=Math.max(1,...ch.map(c=>+c.followers));
- const rank=ch.slice(0,8).map(c=>`<div class="row"><span>${esc(c.name)}</span><div class="bar"><i style="width:${pct(+c.followers,mx)}%"></i></div><b>${fmt(c.followers)}</b></div>`).join('');
+ const rk=fol?'followers':'views',top=[...ch].sort((a,b)=>b[rk]-a[rk]).filter(c=>+c[rk]>0),mx=Math.max(1,...top.map(c=>+c[rk]));
+ const rank=top.slice(0,8).map(c=>`<div class="row"><span>${esc(c.name)}</span><div class="bar"><i style="width:${pct(+c[rk],mx)}%"></i></div><b>${fmt(c[rk])}</b></div>`).join('');
+ const rb=TT?`<p class="note">Video/view tuần: robot quét TikTok, chỉ tính video có #${esc(TT.hashtag||'')} trong 7 ngày · cập nhật ${esc(new Date(TT.capNhat).toLocaleString('vi-VN'))} · đọc được ${TT.docDuoc}/${TT.luotNay} kênh. <a href="tiktok/" target="_blank">Xem trang chi tiết ›</a></p>`:'<p class="note">Robot quét TikTok chưa có kết quả. <a href="tiktok/" target="_blank">Trang robot ›</a></p>';
  const rows=ch.map(c=>{const g=+c.prev?Math.round((c.followers-c.prev)/c.prev*100):0;return `<tr><td><b>${esc(c.name)}</b><div class="note">${esc(c.handle)}</div></td><td>${esc(nm('pgs',c.pg))}</td><td>${esc(nm('areas',c.area))}</td><td class="n">${fmt(c.followers)}</td><td class="n"><span class="tag ${g<0?'w':''}">${g>=0?'+':''}${g}%</span></td><td class="n">${esc(c.videos)}</td><td class="n">${fmt(c.views)}</td><td class="n">${esc((c.updated||'').split('-').reverse().join('/'))}</td><td class="n"><button class="btn o s" data-ed="channels:${esc(c.id)}">Sửa</button></td></tr>`}).join('');
  const actPg=list('pgs').filter(p=>inArea(p)&&p.status==='Đang làm').length;
- return `<h1>Xây kênh TikTok</h1><p class="sub">${ch.length} kênh trên ${actPg} PG đang làm (${pct(ch.length,actPg)}% phủ kênh)</p>
+ return `<h1>Xây kênh TikTok</h1><p class="sub">${ch.length} kênh trên ${actPg} PG đang làm (${pct(ch.length,actPg)}% phủ kênh)</p>${rb}
  <div class="tiles"><div class="tile"><b>${ch.length}</b><span>Kênh đang hoạt động</span></div><div class="tile"><b>${fmt(fol)}</b><span>Tổng follower</span></div>
  <div class="tile"><b>+${pct(fol-prev,prev)}%</b><span>Tăng trưởng tuần (+${fmt(fol-prev)})</span></div><div class="tile"><b>${fmt(vw)}</b><span>Lượt xem tuần</span></div><div class="tile"><b>${vd}</b><span>Video đăng tuần</span></div></div>
  <div class="grid"><div class="card"><div class="hd"><h2>Danh sách kênh</h2><button class="btn s" data-add="channels">+ Thêm kênh</button></div><table class="stack"><thead><tr><th>Kênh</th><th>PG</th><th>Khu vực</th><th class="n">Follower</th><th class="n">Tăng tuần</th><th class="n">Video/tuần</th><th class="n">View tuần</th><th class="n">Cập nhật</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="empty">Chưa có kênh.</td></tr>'}</tbody></table></div>
- <div class="card"><h2>Top follower</h2><div class="rows">${rank||'<p class="empty">Chưa có dữ liệu.</p>'}</div></div></div>`;
+ <div class="card"><h2>${fol?'Top follower':'Top view tuần'}</h2><div class="rows">${rank||'<p class="empty">Chưa có dữ liệu.</p>'}</div></div></div>`;
 }
 function vSet(){
  const lead=me?.role==='Leader';
@@ -273,6 +280,7 @@ async function loadAll(){
  for(let from=0;;from+=1000){const {data,error}=await db.from('items').select('col,id,data').range(from,from+999);
   if(error)throw new Error(error.message);data.forEach(r=>{if(o[r.col])o[r.col][r.id]=r.data});if(data.length<1000)break}
  COLS.forEach(c=>S[c]=o[c]);
+ TT=await fetch('tiktok/data/ket-qua.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
 }
 async function boot(){
  const {data:{session}}=await db.auth.getSession();if(!session)return;
