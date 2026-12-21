@@ -77,6 +77,7 @@ const tkCu = CU.taiKhoan || {};
 const hangDoi = tatCa.sort((a, b) => ((tkCu[a] || {}).quet || '') < ((tkCu[b] || {}).quet || '') ? -1 : 1).slice(0, CH.toiDaMoiLuot || 300);
 console.log('Khu vuc', CH.khuVuc, '| #' + CH.hashtag, '|', tatCa.length, 'tai khoan, luot nay quet', hangDoi.length);
 const video = new Map((CU.video || []).map(v => [v.id, v]));
+if (CH.tinhTatCa) video.forEach(v => { v.t = 1; });   // tinhTatCa: tinh moi video cua kenh da dang ky, khong can hashtag
 const taiKhoan = {};
 tatCa.forEach(h => taiKhoan[h] = { nhom: ds.get(h), quet: (tkCu[h] || {}).quet || '', ok: (tkCu[h] || {}).ok || 0, loi: (tkCu[h] || {}).loi || '' });
 let ok = 0, i = 0;
@@ -90,7 +91,7 @@ await Promise.all(Array.from({ length: CH.soLuongSongSong || 3 }, async () => {
     for (const e of r.ds) {
       if (!e.id || !e.timestamp) continue;
       const text = boDau([e.title, e.description].filter(Boolean).join(' ')).replace(/[^a-z0-9#]/g, '');
-      video.set(String(e.id), { id: String(e.id), h, d: ngayVN(e.timestamp * 1000), n: +e.view_count || 0, l: +e.like_count || 0, c: +e.comment_count || 0, s: +e.repost_count || 0, t: text.includes(TAG) ? 1 : 0 });
+      video.set(String(e.id), { id: String(e.id), h, d: ngayVN(e.timestamp * 1000), n: +e.view_count || 0, l: +e.like_count || 0, c: +e.comment_count || 0, s: +e.repost_count || 0, t: (CH.tinhTatCa || text.includes(TAG)) ? 1 : 0 });
     }
     if (!GIA) await new Promise(z => setTimeout(z, 800));   // gian nhip de TikTok it chan
   }
@@ -99,7 +100,7 @@ if (!GIA && hangDoi.length && ok === 0) { console.error('Khong doc duoc tai khoa
 if (ok < hangDoi.length * 0.5) console.log('::warning::Chi doc duoc ' + ok + '/' + hangDoi.length + ' tai khoan');
 const moc = ngayVN(Date.now() - (CH.giuSoNgay || 62) * 86400e3);
 const conLai = [...video.values()].filter(v => v.d >= moc && taiKhoan[v.h]).sort((a, b) => (a.d < b.d ? 1 : -1));
-const kq = { mau: 'kenh-pg@1', khuVuc: CH.khuVuc, hashtag: CH.hashtag, capNhat: new Date().toISOString(), docDuoc: ok, luotNay: hangDoi.length, taiKhoan, video: conLai, secUid: SEC };
+const kq = { mau: 'kenh-pg@1', khuVuc: CH.khuVuc, hashtag: CH.hashtag, tinhTatCa: !!CH.tinhTatCa, capNhat: new Date().toISOString(), docDuoc: ok, luotNay: hangDoi.length, taiKhoan, video: conLai, secUid: SEC };
 fs.mkdirSync('data', { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(kq));
 console.log('Xong: doc duoc', ok + '/' + hangDoi.length, 'tai khoan ·', conLai.length, 'video trong', CH.giuSoNgay || 62, 'ngay');
