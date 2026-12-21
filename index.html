@@ -162,8 +162,9 @@ function ttStat(){
  TT.video.forEach(v=>{if(!v.t||v.d<moc)return;const s=o[v.h]||(o[v.h]={v:0,n:0});s.v++;s.n+=+v.n||0});return o;
 }
 function vKenh(){
- const tt=ttStat(),hk=c=>String(c.handle||'').replace(/^@/,'').toLowerCase();
- const ch=list('channels').filter(inArea).map(c=>tt?{...c,videos:(tt[hk(c)]||{}).v||0,views:(tt[hk(c)]||{}).n||0}:c).sort((a,b)=>b.followers-a.followers||b.views-a.views);
+ const tt=ttStat(),hs=c=>String(c.extra||c.handle||'').split(/[\s,]+/).map(h=>h.replace(/^@/,'').toLowerCase()).filter(Boolean);
+ const st=c=>hs(c).reduce((o,h)=>{const x=tt[h];if(x){o.v+=x.v;o.n+=x.n}return o},{v:0,n:0});
+ const ch=list('channels').filter(c=>inArea(c)&&c.ocs!=='Đã nghỉ').map(c=>{if(!tt)return c;const x=st(c);return {...c,videos:x.v,views:x.n}}).sort((a,b)=>b.followers-a.followers||b.views-a.views);
  const fol=ch.reduce((s,c)=>s+ +c.followers,0),prev=ch.reduce((s,c)=>s+ +c.prev,0),vw=ch.reduce((s,c)=>s+ +c.views,0),vd=ch.reduce((s,c)=>s+ +c.videos,0);
  const rk=fol?'followers':'views',top=[...ch].sort((a,b)=>b[rk]-a[rk]).filter(c=>+c[rk]>0),mx=Math.max(1,...top.map(c=>+c[rk]));
  const rank=top.slice(0,8).map(c=>`<div class="row"><span>${esc(c.name)}</span><div class="bar"><i style="width:${pct(+c[rk],mx)}%"></i></div><b>${fmt(c[rk])}</b></div>`).join('');
