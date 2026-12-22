@@ -75,7 +75,7 @@ dialog::backdrop{background:rgba(5,30,18,.55)}
 <p class="note" id="lmsg"></p><button class="btn" id="lb">Vào dashboard</button><p class="note">Lần đầu đăng nhập dùng mật khẩu mặc định 123456, sau đó bấm “Đổi mật khẩu” ở góc trên.</p></form></div>
 <header><div class="top"><div class="brand">OPPO Training<small>Miền Bắc 1</small></div><div class="sp"></div>
 <select id="af" aria-label="Lọc khu vực"></select><div class="chip"><span id="who"></span><button id="pw">Đổi mật khẩu</button><button id="out">Đăng xuất</button></div></div>
-<nav id="nav"><a href="#tong-quan">Tổng quan</a><a href="#kpi">Tiến độ KPI</a><a href="#xay-kenh">Xây kênh TikTok</a><a href="#thi-truong">Thị trường nhân sự</a><a href="#hr-noi-bo">Dữ liệu HR nội bộ MB1</a><a href="#cai-dat">Cài đặt</a></nav></header>
+<nav id="nav"><a href="#tong-quan">Tổng quan</a><a href="#kpi">Tiến độ KPI</a><a href="#xay-kenh">Xây kênh TikTok</a><a href="#thi-truong">Thị trường nhân sự</a><a href="#hr-noi-bo">Dữ liệu HR nội bộ MB1</a><a href="#otraining">otraining</a><a href="#cai-dat">Cài đặt</a></nav></header>
 <main id="m"></main>
 <dialog id="dlg"><form class="f" id="df"></form></dialog>
 <script src="config.js"></script>
@@ -86,10 +86,10 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n||0).toLocaleString('vi-VN');
 const d0=new Date(),TODAY=`${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}-${String(d0.getDate()).padStart(2,'0')}`;
-const COLS=['areas','trainers','shops','pgs','tasks','channels','market','hr'];
+const COLS=['areas','trainers','shops','pgs','tasks','channels','market','hr','okpi'];
 const S={};COLS.forEach(c=>S[c]={});
 let TT=null;
-let db=null,live=true,me=null,area='',tab='tong-quan',sset='pgs',q='';
+let db=null,live=true,me=null,area='',tab='tong-quan',sset='pgs',q='',okm='';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const slug=s=>String(s||'').replace(/đ/g,'d').replace(/Đ/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const nm=(c,id)=>S[c][id]?.name||'';
@@ -116,7 +116,7 @@ const SC={
 function render(){
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+tab));
  const af=$('#af');af.innerHTML=opt('areas',area,'Tất cả khu vực');af.disabled=me&&me.role!=='Leader';
- const v={'tong-quan':vOverview,'kpi':vKpi,'xay-kenh':vKenh,'thi-truong':vMarket,'hr-noi-bo':vHR,'cai-dat':vSet}[tab]||vOverview;
+ const v={'tong-quan':vOverview,'kpi':vKpi,'xay-kenh':vKenh,'thi-truong':vMarket,'hr-noi-bo':vHR,'otraining':vOtr,'cai-dat':vSet}[tab]||vOverview;
  $('#m').innerHTML=(errMsg?`<div class="banner">${esc(errMsg)}</div>`:'')+v();
 }
 function vOverview(){
@@ -259,6 +259,33 @@ function vHR(){
  <div class="grid"><div class="card"><h2>Độ phủ PG OPPO tại shop</h2><div class="scroll"><table class="stack"><thead><tr><th>Khu vực</th><th class="n">Shop</th><th class="n">Có PG OPPO</th><th>Tỷ lệ</th><th class="n">Focus có PG</th><th class="n">DT500 có PG</th><th class="n">Đối thủ có, OPPO chưa</th></tr></thead><tbody>${shT}</tbody></table></div></div>
  <div class="card"><h2>Sale thị trường</h2><div class="scroll"><table class="stack"><thead><tr><th>Khu vực</th><th>Kênh</th>${bh}</tr></thead><tbody>${saT}</tbody></table></div><p class="note">TN = thâm niên trung bình (tháng).</p></div></div>`;
 }
+function vOtr(){
+ const O=S.okpi,AR=[['bn','Bắc Ninh'],['lc','Lào Cai'],['vt','Việt Trì']].filter(([k])=>!area||k===area);
+ const ks=Object.values(O).filter(x=>x.month).sort((a,b)=>b.month.localeCompare(a.month));
+ const fm=O.fm6,a2=O.a2o2,tt=O.tt;
+ if(!ks.length&&!fm&&!a2)return `<h1>otraining</h1><div class="card"><p class="empty">Chưa có dữ liệu otraining.</p></div>`;
+ const k=ks.find(x=>x.month===okm)||ks[0],mon=m=>String(m).split('-').reverse().join('/'),n1=v=>String(v).replace('.',',');
+ const trA=id=>S.trainers[id]?.area||'';
+ const kTr=k?Object.entries(k.tr||{}).filter(([id])=>!area||trA(id)===area).sort((a,b)=>b[1][2]-a[1][2]):[];
+ const kTb=k?`<div class="card"><div class="hd"><h2>Báo cáo KPI Trainer</h2><select id="okm" style="max-width:160px">${ks.map(x=>`<option value="${esc(x.month)}" ${x===k?'selected':''}>Tháng ${esc(mon(x.month))}</option>`).join('')}</select></div>
+ <p class="note">Kỳ ${esc(k.period||'')} · Trung bình miền <b>${n1(k.avg)}%</b></p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Chỉ tiêu (trung bình miền)</th><th class="n">Thực tế</th><th class="n">Mục tiêu</th><th>Hoàn thành</th></tr></thead><tbody>${(k.goals||[]).map(g=>`<tr><td>${esc(g[0])}</td><td class="n">${fmt(g[2])}</td><td class="n">${fmt(g[3])}</td><td style="min-width:120px">${pbar(Math.round(g[1]),g[1]<70)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Trainer</th><th>Khu vực</th><th class="n">PG</th>${(k.goals||[]).map((g,i)=>`<th class="n" title="${esc(g[0])}">CT${i+1}</th>`).join('')}<th class="n">KPI</th></tr></thead><tbody>${kTr.map(([id,r])=>`<tr><td><b>${esc(nm('trainers',id))}</b></td><td>${esc(nm('areas',trA(id)))}</td><td class="n">${r[0]}</td>${r[1].map(v=>`<td class="n ${v<70?'note':''}">${n1(v)}%</td>`).join('')}<td class="n"><b>${n1(r[2])}%</b></td></tr>`).join('')}</tbody></table></div>
+ <p class="note">${(k.goals||[]).map((g,i)=>`CT${i+1}: ${esc(g[0])}`).join(' · ')}</p></div>`:'';
+ const sumA=(g,ar)=>{if(!area)return g.all;return g[area]||[]};
+ let fmT='',fmTile='';
+ if(fm){const g=sumA(fm.g);fmTile=`<div class="tile"><b>${pct(g[2],g[0])}%</b><span>PG đạt M1 ${esc(fm.campaign)} (${fmt(g[2])}/${fmt(g[0])})</span></div>`;
+  const row=(nm,r,b)=>`<tr><td>${b?'<b>'+esc(nm)+'</b>':esc(nm)}</td><td class="n">${fmt(r[0])}</td><td class="n">${r[0]?n1((r[1]/r[0]).toFixed(1)):'–'}</td>${r.slice(2).map(v=>`<td style="min-width:90px">${pbar(pct(v,r[0]),pct(v,r[0])<50)}</td>`).join('')}</tr>`;
+  fmT=`<div class="card"><h2>Find Master · ${esc(fm.campaign)}</h2><div class="scroll"><table class="stack"><thead><tr><th>Khu vực</th><th class="n">PG còn làm</th><th class="n">Sao TB</th>${fm.ms.map(m=>`<th>${esc(m)}</th>`).join('')}</tr></thead><tbody>${AR.map(([k,n])=>row(n,fm.g[k]||[0,0,0,0,0,0,0])).join('')}${area?'':row('Toàn miền MB1',fm.g.all,1)}</tbody></table></div><p class="note">% PG đạt từng mốc. Cập nhật ${esc(mon(fm.syncedAt))}.</p></div>`}
+ let a2T='',a2Tile='';
+ if(a2){const g=sumA(a2.g),t=area?a2.tg[area]:a2.tg.all;a2Tile=`<div class="tile"><b>${fmt(t)}/${fmt(g[0])}</b><span>PG tham gia A2O (${pct(t,g[0])}%)</span></div><div class="tile"><b>${fmt(g[1])}</b><span>Tổng táo A2O 🍎</span></div>`;
+  const row=(nm,r,t,b)=>`<tr><td>${b?'<b>'+esc(nm)+'</b>':esc(nm)}</td><td class="n">${fmt(t)}/${fmt(r[0])}</td><td class="n"><b>${fmt(r[1])}</b></td><td class="n">${t?fmt(Math.round(r[1]/t)):'–'}</td>${r.slice(2).map(v=>`<td class="n">${fmt(v)}</td>`).join('')}</tr>`;
+  a2T=`<div class="card"><h2>A2O · ${esc(a2.campaign)}</h2><div class="scroll"><table class="stack"><thead><tr><th>Khu vực</th><th class="n">Tham gia</th><th class="n">Tổng táo</th><th class="n">Táo/PG</th>${a2.cats.map(c=>`<th class="n">${esc(c)}</th>`).join('')}</tr></thead><tbody>${AR.map(([k,n])=>row(n,a2.g[k]||[0,0,0,0,0,0,0,0,0],a2.tg[k])).join('')}${area?'':row('Toàn miền MB1',a2.g.all,a2.tg.all,1)}</tbody></table></div></div>`}
+ const ttC=(t,h)=>t?`<div class="card"><h2>${h}</h2><p class="note">${esc(t.camp)}</p><div class="tiles"><div class="tile"><b>${fmt(t.ok)}/${fmt(t.nop)}</b><span>${esc(t.lab||'')}</span></div><div class="tile"><b>${fmt(t.nguoi)}</b><span>Người tham gia</span></div><div class="tile"><b>${fmt(t.view)}</b><span>Lượt xem</span></div><div class="tile"><b>${fmt(t.tim)}</b><span>Lượt tim</span></div><div class="tile"><b>${fmt(t.cmt)}</b><span>Bình luận</span></div><div class="tile"><b>${fmt(t.share)}</b><span>Chia sẻ</span></div></div></div>`:'';
+ const ttT=tt?`<div class="grid">${ttC(tt.noibo,'Truyền thông nội bộ')}${ttC(tt.doitac,'Truyền thông đối tác')}</div><p class="note">Truyền thông là số toàn miền (otraining cập nhật ${esc(tt.asOf||'')}).</p>`:'';
+ return `<h1>otraining ${area?esc(nm('areas',area)):'MB1'}</h1><p class="sub">Báo cáo KPI, Find Master, A2O và Truyền thông từ trang Quản lý otraining.io.vn</p>
+ <div class="tiles">${k?`<div class="tile"><b>${n1(k.avg)}%</b><span>KPI Trainer TB tháng ${esc(mon(k.month))}</span></div>`:''}${fmTile}${a2Tile}</div>${kTb}${fmT}${a2T}${ttT}`;
+}
 function vMarketSet(){
  const tabs=[['trainers','User Trainer'],['areas','Khu vực'],['pgs','Dữ liệu PG'],['shops','Dữ liệu shop'],['market','Shop thị trường']];
  let rows=list('market').filter(inArea);if(q)rows=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
@@ -359,9 +386,9 @@ $('#m').addEventListener('click',async e=>{const b=e.target.closest('button');if
  else if(b.dataset.ss){sset=b.dataset.ss;q='';render()}
  else if(b.id==='cp'){try{await navigator.clipboard.writeText(toCSV());b.textContent='Đã copy'}catch(_){alertNote('Trình duyệt chặn copy.')}}});
 $('#m').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)}});
-$('#m').addEventListener('change',e=>{if(e.target.id==='csv'&&e.target.files[0])importCSV(e.target.files[0])});
+$('#m').addEventListener('change',e=>{if(e.target.id==='csv'&&e.target.files[0])importCSV(e.target.files[0]);else if(e.target.id==='okm'){okm=e.target.value;render()}});
 $('#af').onchange=e=>{area=e.target.value;LS.set('mb1-area',area);render()};
-function route(){const h=location.hash.slice(1);tab=['tong-quan','kpi','xay-kenh','thi-truong','hr-noi-bo','cai-dat'].includes(h)?h:'tong-quan';render()}
+function route(){const h=location.hash.slice(1);tab=['tong-quan','kpi','xay-kenh','thi-truong','hr-noi-bo','otraining','cai-dat'].includes(h)?h:'tong-quan';render()}
 addEventListener('hashchange',route);
 
 /* ---------- Login ---------- */
