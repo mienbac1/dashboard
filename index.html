@@ -150,12 +150,19 @@ function vKpi(){
  const tr=trs.map(t=>{const [lm,lv]=MO(t),m=t.m||{};
   const grid=`<table class="mx"><thead><tr><th>Hạng mục</th>${[...Array(12)].map((_,i)=>`<th class="n">T${i+1}</th>`).join('')}</tr></thead><tbody>${ERP_CATS.map(([id,n,mx])=>`<tr><td>${n} <span class="note">(${mx})</span></td>${[...Array(12)].map((_,i)=>{const v=+((m[id]||{})[i+1])||0;return `<td class="n">${v||'–'}</td>`}).join('')}</tr>`).join('')}<tr><td><b>Tổng</b></td>${[...Array(12)].map((_,i)=>{const v=ERP_CATS.reduce((q,[id])=>q+(+((m[id]||{})[i+1])||0),0);return `<td class="n"><b>${v||'–'}</b></td>`}).join('')}</tr></tbody></table>`;
   return `<tr><td><b>${esc(t.name)}</b><div class="note">${esc(t.title||'Trainer')}${t.code?' · '+esc(t.code):''}</div></td><td>${esc(nm('areas',t.area))}</td><td class="stars" title="${esc(t.stars||0)} sao">${'★'.repeat(+t.stars||0)}<i>${'★'.repeat(5-(+t.stars||0))}</i></td><td class="n"><b>${t.points!=null?fmt(t.points):'–'}</b></td><td class="n">${lm?`T${lm}: ${lv}/100`:'–'}</td></tr><tr class="sub"><td colspan="5"><details><summary>Điểm theo hạng mục ${esc(t.year||'')}</summary><div class="scroll">${grid}</div></details></td></tr>`}).join('');
+
+ const HV=['Hạng Đồng','Hạng Bạc','Hạng Vàng','Bạch Kim','Kim Cương'];
+ const op=list('pgs').filter(p=>inArea(p)&&p.status==='Đang làm');
+ const otr=list('trainers').filter(t=>t.role!=='Leader'&&inArea(t)).map(t=>{const ps=op.filter(p=>p.trainer===t.id),w=ps.filter(p=>p.otr);const d=w.map(p=>+p.otr.diem||0);
+  return `<tr><td><b>${esc(t.name)}</b></td><td class="n">${ps.length}</td><td class="n">${w.length}</td><td class="n">${d.length?fmt(Math.round(d.reduce((a,b)=>a+b,0)/d.length)):'–'}</td>${HV.map(h=>`<td class="n">${w.filter(p=>p.otr.hv===h).length||'–'}</td>`).join('')}<td class="n">${w.filter(p=>(+p.otr.diem||0)<100).length||'–'}</td></tr>`}).join('');
+ const osync=op.find(p=>p.otr)?.otr.syncedAt||'';
  return `<h1>Tiến độ KPI</h1><p class="sub">${tk.filter(t=>+t.progress>=100).length}/${tk.length} hạng mục hoàn thành</p>
  <div class="card"><div class="hd"><h2>Hạng mục triển khai</h2><button class="btn s" data-add="tasks">+ Thêm hạng mục</button></div>
  <table class="stack"><thead><tr><th>Hạng mục</th><th>Trainer</th><th>Khu vực</th><th class="n">Deadline</th><th>Hoàn thành</th><th>Trạng thái</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="empty">Chưa có hạng mục.</td></tr>'}</tbody></table></div>
  <div class="card"><div class="hd"><h2>Chấm điểm Trainer 5 sao (ERP)</h2></div>
  <table class="stack"><thead><tr><th>Trainer</th><th>Khu vực</th><th>Hạng sao</th><th class="n">Tổng điểm tích lũy</th><th class="n">Tháng gần nhất</th></tr></thead><tbody>${tr||'<tr><td colspan="5" class="empty">Chưa có Trainer.</td></tr>'}</tbody></table>
- <p class="note">Nguồn: ERP › Đào tạo › Trainer 5 sao${trs[0]&&trs[0].syncedAt?', cập nhật '+esc(trs[0].syncedAt.split('-').reverse().join('/')):''}. Điểm tháng tối đa 100: Đào tạo PG 30, Đào tạo đối tác 20, Truyền thông OPPO Family 20, Năng lực huấn luyện 20 (chấm cuối quý), Bài test 10.</p></div>`;
+ <p class="note">Nguồn: ERP › Đào tạo › Trainer 5 sao${trs[0]&&trs[0].syncedAt?', cập nhật '+esc(trs[0].syncedAt.split('-').reverse().join('/')):''}. Điểm tháng tối đa 100: Đào tạo PG 30, Đào tạo đối tác 20, Truyền thông OPPO Family 20, Năng lực huấn luyện 20 (chấm cuối quý), Bài test 10.</p></div>
+ <div class="card"><div class="hd"><h2>Học tập trên otraining theo Trainer</h2></div><div class="scroll"><table class="stack"><thead><tr><th>Trainer</th><th class="n">PG đang làm</th><th class="n">Có tài khoản</th><th class="n">Điểm TB</th>${HV.map(h=>`<th class="n">${h}</th>`).join('')}<th class="n">Dưới 100 điểm</th></tr></thead><tbody>${otr||'<tr><td colspan="10" class="empty">Chưa có dữ liệu.</td></tr>'}</tbody></table></div><p class="note">Nguồn: otraining.io.vn › Quản lý (học vị, điểm tích luỹ, Trainer quản lý)${osync?', cập nhật '+esc(osync.split('-').reverse().join('/')):''}. Ghép theo mã NV với danh sách PG từ ERP.</p></div>`;
 }
 function ttStat(){
  if(!TT||!TT.video)return null;const day=k=>new Date(Date.now()+7*3600e3-k*864e5).toISOString().slice(0,10);
@@ -243,9 +250,9 @@ function vSet(){
  if(sset==='market')return vMarketSet();
  const lead=me?.role==='Leader';
  const tabs=[['trainers','User Trainer'],['areas','Khu vực'],['pgs','Dữ liệu PG'],['shops','Dữ liệu shop'],['market','Shop thị trường']];
- const cfg={trainers:[['name'],['user'],['role'],['area','areas']],areas:[['name'],['_tr'],['_pg'],['_sh']],pgs:[['code'],['name'],['phone'],['shop','shops'],['area','areas'],['trainer','trainers'],['status'],['trained']],shops:[['code'],['name'],['addr'],['area','areas'],['type']]}[sset];
- const lab=k=>({_tr:'Trainer phụ trách',_pg:'Số PG',_sh:'Số shop'})[k]||SC[sset].f.find(f=>f[0]===k)[1];
- const vir=(k,r)=>k==='_tr'?list('trainers').filter(t=>t.area===r.id).map(t=>t.name).join(', ')||'Chưa có':k==='_pg'?list('pgs').filter(x=>x.area===r.id).length:list('shops').filter(x=>x.area===r.id).length;
+ const cfg={trainers:[['name'],['user'],['role'],['area','areas']],areas:[['name'],['_tr'],['_pg'],['_sh']],pgs:[['code'],['name'],['phone'],['shop','shops'],['area','areas'],['trainer','trainers'],['status'],['_hv'],['_dm'],['trained']],shops:[['code'],['name'],['addr'],['area','areas'],['type']]}[sset];
+ const lab=k=>({_tr:'Trainer phụ trách',_pg:'Số PG',_sh:'Số shop',_hv:'Học vị otraining',_dm:'Điểm otraining'})[k]||SC[sset].f.find(f=>f[0]===k)[1];
+ const vir=(k,r)=>k==='_hv'?(r.otr?.hv||''):k==='_dm'?(r.otr?fmt(r.otr.diem):''):k==='_tr'?list('trainers').filter(t=>t.area===r.id).map(t=>t.name).join(', ')||'Chưa có':k==='_pg'?list('pgs').filter(x=>x.area===r.id).length:list('shops').filter(x=>x.area===r.id).length;
  let rows=list(sset);if(sset!=='areas'&&sset!=='trainers')rows=rows.filter(inArea);
  if(q)rows=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
  rows.sort((a,b)=>String(a.code||a.name).localeCompare(String(b.code||b.name),'vi'));
