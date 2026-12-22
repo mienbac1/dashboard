@@ -21,6 +21,24 @@ header{background:var(--g2);color:#fff;padding:14px max(4vw,16px) 0}
 .chip button{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;padding:0}
 header select{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:6px 10px;min-height:36px}
 header select option{color:#111}
+.ot{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start;background:#f0f2f5;margin:0 calc(-1*max(4vw,16px));padding:20px max(4vw,16px)}
+.ot-side{background:#fff;border-radius:14px;padding:14px 10px;position:sticky;top:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.ot-side .lg{font-weight:800;font-size:20px;padding:4px 12px 14px;border-bottom:1px solid #eef0f3;margin-bottom:8px;color:#1f2937}.ot-side .lg b{color:#2563eb}
+.ot-side button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:10px 12px;border-radius:10px;font:inherit;font-size:14px;font-weight:500;color:#374151;cursor:pointer;text-align:left}
+.ot-side button i{font-style:normal;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1);flex:none}
+.ot-side button.on{background:#e8f1fd;color:#2563eb;font-weight:600}.ot-side button:hover:not(.on){background:#f5f7fa}
+.ot-main{min-width:0}.ot-main .card{border:0;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.ot-head{background:#fff;border-radius:14px;padding:18px 22px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 1px 3px rgba(0,0,0,.06)}.ot-head h1{margin:0;font-size:24px}.ot-head p{margin:4px 0 0;color:#6b7280;font-size:13px}
+.ot-hero{background:linear-gradient(135deg,#6d28d9,#9333ea);color:#fff;border-radius:16px;padding:22px 26px;display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}.ot-hero h2{color:#fff;margin:0 0 6px;font-size:22px}.ot-hero p{margin:0;opacity:.85;font-size:13px}
+.ot-hero .pill{display:inline-block;margin-top:12px;background:rgba(255,255,255,.18);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600}
+.ot-hero .box{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:16px}.ot-hero .box small{display:block;font-size:11px;letter-spacing:.06em;opacity:.8}.ot-hero .box b{font-size:30px}
+.ring{--v:0;--c:#48bb78;width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--v)*1%),#edf0f3 0);display:grid;place-items:center;margin:10px auto}.ring::after{content:attr(data-t);width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;color:#1f2937}
+.ot-hero .ring{width:58px;height:58px;--c:#fff;background:conic-gradient(#fff calc(var(--v)*1%),rgba(255,255,255,.25) 0)}.ot-hero .ring::after{background:#7c3aed;color:#fff;width:44px;height:44px;content:''}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:16px}.gcard{background:#fff;border-radius:12px;border-top:4px solid var(--b,#48bb78);padding:14px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06)}.gcard em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--b)}.gcard h4{margin:4px 0 0;font-size:13px;min-height:34px}.gcard p{margin:0;font-size:12px;color:#6b7280}
+.vbars{display:flex;align-items:flex-end;gap:10px;height:200px;padding:20px 0 0;border-bottom:1px solid #e5e7eb}.vbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.vbars i{width:70%;max-width:60px;border-radius:6px 6px 0 0;background:var(--c)}.vbars span{font-size:11px;font-weight:700;color:var(--c);margin-bottom:3px}.vlab{display:flex;gap:10px}.vlab div{flex:1;font-size:10.5px;color:#6b7280;text-align:center;padding-top:6px;line-height:1.3}
+.leg{display:flex;gap:14px;font-size:12px;color:#4b5563}.leg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px}
+@media(max-width:860px){.ot{grid-template-columns:1fr}.ot-side{position:static;display:flex;overflow-x:auto;gap:4px;padding:8px}.ot-side .lg{display:none}.ot-side button{white-space:nowrap;width:auto;flex:none;padding:8px 10px}}
+
 .fbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px}.fbar label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#6b7280;min-width:150px;flex:1 1 150px}.fbar select{min-height:38px;font-size:14px;text-transform:none;letter-spacing:0;font-weight:500}.fbar .acts{display:flex;gap:6px}.fbar .hint{flex-basis:100%;font-size:12px;color:#6b7280;margin:0}
 nav{display:flex;gap:4px;overflow-x:auto;margin-top:12px}
 nav a{flex:none;color:#d6ebe0;text-decoration:none;padding:12px 16px;font-weight:600;border-radius:10px 10px 0 0;white-space:nowrap}
@@ -304,11 +322,15 @@ function vOtr(){
  const k=ks.find(x=>x.month===okm)||ks[0],mon=m=>String(m).split('-').reverse().join('/'),n1=v=>String(v).replace('.',',');
  const trA=id=>S.trainers[id]?.area||'';
  const kTr=k?Object.entries(k.tr||{}).filter(([id])=>(!area||trA(id)===area)&&(!ftr||id===ftr)).sort((a,b)=>b[1][2]-a[1][2]):[];
- const kTb=k?`<div class="card" id="o-kpi"><div class="hd"><h2>Báo cáo KPI Trainer</h2><select id="okm" style="max-width:160px">${ks.map(x=>`<option value="${esc(x.month)}" ${x===k?'selected':''}>Tháng ${esc(mon(x.month))}</option>`).join('')}</select></div>
- <p class="note">Kỳ ${esc(k.period||'')} · Trung bình miền <b>${n1(k.avg)}%</b></p>
- <div class="scroll"><table class="stack"><thead><tr><th>Chỉ tiêu (trung bình miền)</th><th class="n">Thực tế</th><th class="n">Mục tiêu</th><th>Hoàn thành</th></tr></thead><tbody>${(k.goals||[]).map(g=>`<tr><td>${esc(g[0])}</td><td class="n">${fmt(g[2])}</td><td class="n">${fmt(g[3])}</td><td style="min-width:120px">${pbar(Math.round(g[1]),g[1]<70)}</td></tr>`).join('')}</tbody></table></div>
- <div class="scroll"><table class="stack"><thead><tr><th>Trainer</th><th>Khu vực</th><th class="n">PG</th>${(k.goals||[]).map((g,i)=>`<th class="n" title="${esc(g[0])}">CT${i+1}</th>`).join('')}<th class="n">KPI</th></tr></thead><tbody>${kTr.map(([id,r])=>`<tr><td><b>${esc(nm('trainers',id))}</b></td><td>${esc(nm('areas',trA(id)))}</td><td class="n">${r[0]}</td>${r[1].map(v=>`<td class="n ${v<70?'note':''}">${n1(v)}%</td>`).join('')}<td class="n"><b>${n1(r[2])}%</b></td></tr>`).join('')}</tbody></table></div>
- <p class="note">${(k.goals||[]).map((g,i)=>`CT${i+1}: ${esc(g[0])}`).join(' · ')}</p></div>`:'';
+ const catC=g=>/^Nội bộ/i.test(g)?'#48bb78':/^Đối tác/i.test(g)?'#4299e1':'#9f7aea',valC=v=>v>=100?'#48bb78':v>=70?'#ed8936':'#e53e3e',cat=g=>(g.split(':')[0]||'').toUpperCase();
+ const kTb=k?`<div class="ot-hero"><div><h2>Kết quả KPI Miền MB1</h2><p>Tổng hợp kết quả KPI của toàn bộ Trainer trong miền · kỳ ${esc(k.period||'')}</p><span class="pill">Trainer trong miền: ${Object.keys(k.tr||{}).length}</span></div><div class="box"><div><small>HOÀN THÀNH TRUNG BÌNH</small><b>${n1(k.avg)}%</b></div><div class="ring" style="--v:${Math.min(100,k.avg)}"></div></div></div>
+ <div class="card"><div class="hd"><h2>📊 Biểu đồ chỉ số KPI · Tổng hợp miền</h2><div class="leg"><span style="--c:#48bb78">Nội bộ</span><span style="--c:#4299e1">Đối tác</span><span style="--c:#9f7aea">Truyền thông</span></div></div>
+ <div class="vbars">${(k.goals||[]).map(g=>`<div style="--c:${valC(g[1])}"><span>${n1(g[1])}%</span><i style="height:${Math.min(100,g[1])}%"></i></div>`).join('')}</div><div class="vlab">${(k.goals||[]).map(g=>`<div>${esc(g[0].replace(/^[^:]+:\s*/,''))}</div>`).join('')}</div></div>
+ <h3 style="margin:18px 0 10px">Tiến độ các chỉ tiêu (trung bình miền)</h3>
+ <div class="gcards">${(k.goals||[]).map(g=>`<div class="gcard" style="--b:${catC(g[0])}"><em>${esc(cat(g[0]))}</em><h4>${esc(g[0])}</h4><div class="ring" style="--v:${Math.min(100,g[1])};--c:${valC(g[1])}" data-t="${n1(g[1])}%"></div><p>Thực tế: <b>${fmt(g[2])}</b> / Mục tiêu: <b>${fmt(g[3])}</b></p><p class="note">${esc(k.period||'')}</p></div>`).join('')}</div>
+ <div class="card"><h2>📋 Bảng chi tiết Trainer trong miền</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Trainer</th><th>Khu vực</th><th class="n">PG</th>${(k.goals||[]).map((g,i)=>`<th class="n" title="${esc(g[0])}">${esc(g[0].replace(/^[^:]+:\s*/,''))}</th>`).join('')}<th class="n">KPI (%)</th></tr></thead><tbody>${kTr.map(([id,r])=>`<tr><td><b>${esc(nm('trainers',id))}</b></td><td>${esc(nm('areas',trA(id)))}</td><td class="n">${r[0]}</td>${r[1].map(v=>`<td class="n" style="color:${valC(v)};font-weight:600">${n1(v)}%</td>`).join('')}<td class="n"><b>${n1(r[2])}%</b></td></tr>`).join('')}</tbody></table></div></div>`:'';
+ const kSel=ks.length?`<label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px">Chọn tháng:<select id="okm" style="max-width:170px">${ks.map(x=>`<option value="${esc(x.month)}" ${x===k?'selected':''}>Tháng ${esc(mon(x.month))}</option>`).join('')}</select></label>`:'';
  const sumA=(g,ar)=>{if(!area)return g.all;return g[area]||[]};
  let fmT='',fmTile='';
  if(fm){const g=sumA(fm.g);fmTile=`<div class="tile"><b>${pct(g[2],g[0])}%</b><span>PG đạt M1 ${esc(fm.campaign)} (${fmt(g[2])}/${fmt(g[0])})</span></div>`;
@@ -328,8 +350,10 @@ function vOtr(){
  const cds=Object.values(O).filter(x=>x.type==='cd').sort((a,b)=>b.cid-a.cid);
  const T=[['kpi','Báo cáo KPI',k,()=>kTb],['dash','Dashboard chung',ds,()=>dsT],['cd','Chiến dịch',cds.length,()=>vCampaign(cds)],['s5','Chiến dịch · Sale 5 sao',s5,()=>s5T],['a2o','Kết quả A2O',a2,()=>`<div class="tiles">${a2Tile}</div>`+a2T],['fm','Kết quả Find Master',fm,()=>`<div class="tiles">${fmTile}</div>`+fmT],['dt','Đấu trường',dt,()=>dtT],['ttn','Truyền thông nội bộ',tt,()=>ttN],['ttd','Truyền thông đối tác',tt,()=>ttD],['shop','Quản lý Shop',sh,()=>shT]].filter(x=>x[2]);
  if(!otb)otb=LS.get('mb1-otb')||'kpi';const cur=T.find(x=>x[0]===otb)||T[0];
- return `<h1>otraining ${area?esc(nm('areas',area)):'MB1'}</h1><p class="sub">Dữ liệu trang Quản lý otraining.io.vn, xếp theo menu otraining</p>
- <div class="sbt">${T.map(([id,l])=>`<button data-otb="${id}" class="${id===cur[0]?'on':''}">${l}</button>`).join('')}</div>${cur[3]()}`;
+ const IC={kpi:'📈',dash:'🥧',cd:'📣',s5:'⭐',a2o:'🍎',fm:'🏆',dt:'🔥',ttn:'📢',ttd:'🤝',shop:'🏬'};
+ const SUB={kpi:'Đánh giá tiến độ hoàn thành các chỉ tiêu KPI hàng tháng.',dash:'Nhân viên theo kênh và theo học vị.',cd:'Kết quả từng chiến dịch: Nội bộ (Offline, Check shop) và Đối tác (Workshop, F2F).',s5:'Sale hoàn thành bài test Online theo chiến dịch.',a2o:'Theo dõi chi tiết điểm số và hạng mục thi đua.',fm:'Theo dõi tiến độ sao thu thập qua các mốc.',dt:'Tham gia và đạt KPI Đấu trường của PG đối tác.',ttn:'Chỉ số TikTok chiến dịch truyền thông nội bộ.',ttd:'Chỉ số TikTok chiến dịch truyền thông đối tác.',shop:'Số shop và shop có PG theo Trainer.'};
+ return `<div class="ot"><aside class="ot-side"><div class="lg"><b>OPPO</b>TRAINING</div>${T.map(([id,l])=>`<button data-otb="${id}" class="${id===cur[0]?'on':''}"><i>${IC[id]||'•'}</i>${l}</button>`).join('')}</aside>
+ <div class="ot-main"><div class="ot-head"><div><h1>${esc(cur[1])}${area?' · '+esc(nm('areas',area)):''}</h1><p>${SUB[cur[0]]||''}</p></div>${cur[0]==='kpi'?kSel:''}</div>${cur[3]()}</div></div>`;
 }
 function vMarketSet(){
  const tabs=[['trainers','User Trainer'],['areas','Khu vực'],['pgs','Dữ liệu PG'],['shops','Dữ liệu shop'],['market','Shop thị trường']];
