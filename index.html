@@ -75,7 +75,7 @@ dialog::backdrop{background:rgba(5,30,18,.55)}
 <p class="note" id="lmsg"></p><button class="btn" id="lb">Vào dashboard</button><p class="note">Lần đầu đăng nhập dùng mật khẩu mặc định 123456, sau đó bấm “Đổi mật khẩu” ở góc trên.</p></form></div>
 <header><div class="top"><div class="brand">OPPO Training<small>Miền Bắc 1</small></div><div class="sp"></div>
 <select id="af" aria-label="Lọc khu vực"></select><div class="chip"><span id="who"></span><button id="pw">Đổi mật khẩu</button><button id="out">Đăng xuất</button></div></div>
-<nav id="nav"><a href="#tong-quan">Tổng quan</a><a href="#kpi">Tiến độ KPI</a><a href="#xay-kenh">Xây kênh TikTok</a><a href="#cai-dat">Cài đặt</a></nav></header>
+<nav id="nav"><a href="#tong-quan">Tổng quan</a><a href="#kpi">Tiến độ KPI</a><a href="#xay-kenh">Xây kênh TikTok</a><a href="#thi-truong">Thị trường nhân sự</a><a href="#cai-dat">Cài đặt</a></nav></header>
 <main id="m"></main>
 <dialog id="dlg"><form class="f" id="df"></form></dialog>
 <script src="config.js"></script>
@@ -86,7 +86,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n||0).toLocaleString('vi-VN');
 const d0=new Date(),TODAY=`${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}-${String(d0.getDate()).padStart(2,'0')}`;
-const COLS=['areas','trainers','shops','pgs','tasks','channels'];
+const COLS=['areas','trainers','shops','pgs','tasks','channels','market'];
 const S={};COLS.forEach(c=>S[c]={});
 let TT=null;
 let db=null,live=true,me=null,area='',tab='tong-quan',sset='pgs',q='';
@@ -116,7 +116,7 @@ const SC={
 function render(){
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+tab));
  const af=$('#af');af.innerHTML=opt('areas',area,'Tất cả khu vực');af.disabled=me&&me.role!=='Leader';
- const v={'tong-quan':vOverview,'kpi':vKpi,'xay-kenh':vKenh,'cai-dat':vSet}[tab]||vOverview;
+ const v={'tong-quan':vOverview,'kpi':vKpi,'xay-kenh':vKenh,'thi-truong':vMarket,'cai-dat':vSet}[tab]||vOverview;
  $('#m').innerHTML=(errMsg?`<div class="banner">${esc(errMsg)}</div>`:'')+v();
 }
 function vOverview(){
@@ -188,9 +188,60 @@ function vKenh(){
  <div class="grid"><div class="card"><div class="hd"><h2>Danh sách kênh</h2><button class="btn s" data-add="channels">+ Thêm kênh</button></div><table class="stack"><thead><tr><th>Kênh</th><th>Khu vực</th><th class="n">Video tuần này</th><th class="n">Tuần trước</th><th class="n">View tuần này</th><th class="n">Tuần trước</th><th class="n">± View</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="8" class="empty">Chưa có kênh.</td></tr>'}</tbody></table></div>
  <div class="card"><h2>${fol?'Top follower':'Top view tuần'}</h2><div class="rows">${rank||'<p class="empty">Chưa có dữ liệu.</p>'}</div></div></div>`;
 }
+
+/* ---------- Thị trường nhân sự (nguồn: app Data Nhân sự) ---------- */
+const BR=[['op','OPPO'],['ss','Samsung'],['xi','Xiaomi'],['vv','vivo'],['rm','realme'],['ho','Honor'],['kh','Khác']];
+const mkHas=m=>(+m.nv||0)>0||Object.keys(m.b||{}).length>0;
+const mkKind=m=>+m.dt?'DT500':+m.focus?'Focus':'Normal';
+const mkSen=b=>{const v=b?[b[1],+b[0]>1?b[2]:0].map(Number).filter(x=>x>0):[];return v};
+function mkAgg(ms){const o={shop:ms.length,has:0,nv:0,b:{},sen:{},kind:{Focus:0,DT500:0,Normal:0},star:[]};BR.forEach(([k])=>{o.b[k]=0;o.sen[k]=[]});
+ ms.forEach(m=>{if(mkHas(m))o.has++;o.nv+=+m.nv||0;const b=m.b||{};BR.forEach(([k])=>{const x=b[k];if(!x)return;o.b[k]+=+x[0]||0;o.sen[k].push(...mkSen(x))});
+  if(b.op){o.kind[mkKind(m)]+=+b.op[0]||0;[b.op[3],+b.op[0]>1?b.op[4]:0].forEach(v=>{if(+v>0)o.star.push(+v)})}});
+ o.pg=BR.reduce((s,[k])=>s+o.b[k],0);return o}
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+const mo=v=>v?(v>=12?(v/12).toFixed(1).replace('.',',')+' năm':Math.round(v)+' th'):'–';
+function vMarket(){
+ const all=list('market');if(!all.length)return `<h1>Thị trường nhân sự</h1><div class="card"><p class="empty">Chưa có dữ liệu từ app Data Nhân sự.</p></div>`;
+ const ms=all.filter(inArea),A=mkAgg(ms),areas=list('areas').filter(a=>!area||a.id===area);
+ const per=areas.map(a=>[a,mkAgg(all.filter(m=>m.area===a.id))]);
+ const src=all[0],mon=String(src.month||'').split('-').reverse().join('/'),sync=String(src.syncedAt||'').split('-').reverse().join('/');
+ const prog=per.map(([a,x])=>`<tr><td><b>${esc(a.name)}</b></td><td class="n">${x.shop}</td><td class="n">${x.has}</td><td class="n">${x.shop-x.has}</td><td style="min-width:140px">${pbar(pct(x.has,x.shop),pct(x.has,x.shop)<50)}</td></tr>`).join('');
+ const miss=ms.filter(m=>!mkHas(m)).sort((a,b)=>(a.area+a.ch+a.name).localeCompare(b.area+b.ch+b.name,'vi'));
+ const missT=`<table class="stack"><thead><tr><th>Store ID</th><th>Shop</th><th>Khu vực</th><th>Chuỗi</th><th>Loại</th></tr></thead><tbody>${miss.map(m=>`<tr><td>${esc(m.sid)}</td><td>${esc(m.name)}</td><td>${esc(nm('areas',m.area))}</td><td>${esc(m.ch)}</td><td>${+m.focus?'<span class="tag">Focus</span> ':''}${+m.dt?'<span class="tag">DT500</span>':''}</td></tr>`).join('')}</tbody></table>`;
+ const brRow=(n,x,b)=>`<tr><td>${b?'<b>'+esc(n)+'</b>':esc(n)}</td>${BR.map(([k])=>`<td class="n">${k==='op'?'<b>'+fmt(x.b[k])+'</b>':fmt(x.b[k])}</td>`).join('')}<td class="n"><b>${fmt(x.pg)}</b></td><td style="min-width:120px">${pbar(pct(x.b.op,x.pg))}</td></tr>`;
+ const brT=per.map(([a,x])=>brRow(a.name,x)).join('')+(per.length>1?brRow('Tổng',A,1):'');
+ const senRow=(n,x,b)=>`<tr><td>${b?'<b>'+esc(n)+'</b>':esc(n)}</td>${BR.map(([k])=>`<td class="n">${k==='op'?'<b>'+mo(avg(x.sen[k]))+'</b>':mo(avg(x.sen[k]))}</td>`).join('')}<td class="n">${x.star.length?avg(x.star).toFixed(1).replace('.',','):'–'}</td></tr>`;
+ const senT=per.map(([a,x])=>senRow(a.name,x)).join('')+(per.length>1?senRow('Tổng',A,1):'');
+ const comp=()=>{const o=BR.filter(([b])=>b!=='op').map(([b])=>A.sen[b]).flat();return avg(o)};
+ const kindT=per.map(([a,x])=>`<tr><td>${esc(a.name)}</td><td class="n">${x.kind.Focus}</td><td class="n">${x.kind.DT500}</td><td class="n">${x.kind.Normal}</td><td class="n"><b>${x.b.op}</b></td></tr>`).join('')+(per.length>1?`<tr><td><b>Tổng</b></td><td class="n"><b>${A.kind.Focus}</b></td><td class="n"><b>${A.kind.DT500}</b></td><td class="n"><b>${A.kind.Normal}</b></td><td class="n"><b>${A.b.op}</b></td></tr>`:'');
+ return `<h1>Thị trường nhân sự ${area?esc(nm('areas',area)):'Miền Bắc 1'}</h1><p class="sub">Số PG bán hàng tại shop theo hãng, tháng ${esc(mon)} · nguồn app Data Nhân sự, cập nhật ${esc(sync)}</p>
+ <div class="tiles"><div class="tile"><b>${fmt(A.shop)}</b><span>Shop trong danh sách</span></div>
+ <div class="tile ${pct(A.has,A.shop)<50?'w':''}"><b>${pct(A.has,A.shop)}%</b><span>Shop đã nhập (${A.has}/${A.shop})</span></div>
+ <div class="tile"><b>${fmt(A.pg)}</b><span>PG các hãng</span></div>
+ <div class="tile"><b>${fmt(A.b.op)}</b><span>PG OPPO</span></div>
+ <div class="tile"><b>${pct(A.b.op,A.pg)}%</b><span>Thị phần PG của OPPO</span></div>
+ <div class="tile"><b>${mo(avg(A.sen.op))}</b><span>Thâm niên TB PG OPPO (đối thủ ${mo(comp())})</span></div></div>
+ <div class="card"><h2>Tiến độ nhập liệu theo khu vực</h2><table class="stack"><thead><tr><th>Khu vực</th><th class="n">Shop</th><th class="n">Đã nhập</th><th class="n">Còn thiếu</th><th>Tỷ lệ</th></tr></thead><tbody>${prog}</tbody></table>
+ <details style="margin-top:10px"><summary>Danh sách ${miss.length} shop chưa nhập</summary><div class="scroll" style="max-height:420px;overflow:auto">${missT}</div></details></div>
+ <div class="card"><h2>PG theo hãng và khu vực</h2><div class="scroll"><table class="stack"><thead><tr><th>Khu vực</th>${BR.map(([,n])=>`<th class="n">${n}</th>`).join('')}<th class="n">Tổng</th><th>Thị phần OPPO</th></tr></thead><tbody>${brT}</tbody></table></div></div>
+ <div class="grid"><div class="card"><h2>Thâm niên trung bình của PG</h2><div class="scroll"><table class="stack"><thead><tr><th>Khu vực</th>${BR.map(([,n])=>`<th class="n">${n}</th>`).join('')}<th class="n">Sao PG OPPO</th></tr></thead><tbody>${senT}</tbody></table></div><p class="note">Thâm niên tính bằng tháng theo số liệu nhập tại shop; th = tháng. Chỉ tính PG có ghi thâm niên.</p></div>
+ <div class="card"><h2>PG OPPO theo loại shop</h2><table class="stack"><thead><tr><th>Khu vực</th><th class="n">Focus</th><th class="n">DT500</th><th class="n">Normal</th><th class="n">Tổng</th></tr></thead><tbody>${kindT}</tbody></table><p class="note">Shop vừa Focus vừa DT500 tính vào DT500 (giống app Data Nhân sự).</p></div></div>`;
+}
+function vMarketSet(){
+ const tabs=[['trainers','User Trainer'],['areas','Khu vực'],['pgs','Dữ liệu PG'],['shops','Dữ liệu shop'],['market','Shop thị trường']];
+ let rows=list('market').filter(inArea);if(q)rows=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
+ rows.sort((a,b)=>(+b.nv||0)-(+a.nv||0)||String(a.name).localeCompare(String(b.name),'vi'));
+ const cell=(b,k)=>{const x=(b||{})[k];return x&&+x[0]?`${x[0]}`:''};
+ const body=rows.map(r=>`<tr><td>${esc(r.sid)}</td><td>${esc(r.name)}</td><td>${esc(nm('areas',r.area))}</td><td>${esc(r.ch)}</td><td>${+r.focus?'<span class="tag">Focus</span> ':''}${+r.dt?'<span class="tag">DT500</span> ':''}${!+r.focus&&!+r.dt?'<span class="tag m">Normal</span>':''}</td><td>${esc(r.type)}</td><td class="n">${mkHas(r)?fmt(r.nv):'<span class="tag w">Chưa nhập</span>'}</td>${BR.map(([k])=>`<td class="n">${cell(r.b,k)}</td>`).join('')}</tr>`).join('');
+ return `<h1>Cài đặt</h1><p class="sub">Shop thị trường lấy từ app Data Nhân sự (chỉ xem, cập nhật bằng đồng bộ).</p>
+ <div class="sbt">${tabs.map(([k,l])=>`<button data-ss="${k}" class="${k===sset?'on':''}">${l} (${Object.keys(S[k]).length})</button>`).join('')}</div>
+ <div class="card"><div class="hd"><h2>Shop thị trường</h2><input type="search" id="q" placeholder="Tìm shop, Store ID…" value="${esc(q)}" style="max-width:240px"></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Store ID</th><th>Shop</th><th>Khu vực</th><th>Chuỗi</th><th>Loại shop</th><th>Hạng</th><th class="n">NV bán hàng</th>${BR.map(([,n])=>`<th class="n">${n}</th>`).join('')}</tr></thead><tbody>${body||`<tr><td colspan="${7+BR.length}" class="empty">Chưa có dữ liệu.</td></tr>`}</tbody></table></div></div>`;
+}
 function vSet(){
+ if(sset==='market')return vMarketSet();
  const lead=me?.role==='Leader';
- const tabs=[['trainers','User Trainer'],['areas','Khu vực'],['pgs','Dữ liệu PG'],['shops','Dữ liệu shop']];
+ const tabs=[['trainers','User Trainer'],['areas','Khu vực'],['pgs','Dữ liệu PG'],['shops','Dữ liệu shop'],['market','Shop thị trường']];
  const cfg={trainers:[['name'],['user'],['role'],['area','areas']],areas:[['name'],['_tr'],['_pg'],['_sh']],pgs:[['code'],['name'],['phone'],['shop','shops'],['area','areas'],['trainer','trainers'],['status'],['trained']],shops:[['code'],['name'],['addr'],['area','areas'],['type']]}[sset];
  const lab=k=>({_tr:'Trainer phụ trách',_pg:'Số PG',_sh:'Số shop'})[k]||SC[sset].f.find(f=>f[0]===k)[1];
  const vir=(k,r)=>k==='_tr'?list('trainers').filter(t=>t.area===r.id).map(t=>t.name).join(', ')||'Chưa có':k==='_pg'?list('pgs').filter(x=>x.area===r.id).length:list('shops').filter(x=>x.area===r.id).length;
@@ -278,7 +329,7 @@ $('#m').addEventListener('click',async e=>{const b=e.target.closest('button');if
 $('#m').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)}});
 $('#m').addEventListener('change',e=>{if(e.target.id==='csv'&&e.target.files[0])importCSV(e.target.files[0])});
 $('#af').onchange=e=>{area=e.target.value;LS.set('mb1-area',area);render()};
-function route(){const h=location.hash.slice(1);tab=['tong-quan','kpi','xay-kenh','cai-dat'].includes(h)?h:'tong-quan';render()}
+function route(){const h=location.hash.slice(1);tab=['tong-quan','kpi','xay-kenh','thi-truong','cai-dat'].includes(h)?h:'tong-quan';render()}
 addEventListener('hashchange',route);
 
 /* ---------- Login ---------- */
