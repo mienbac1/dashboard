@@ -75,7 +75,7 @@ dialog::backdrop{background:rgba(5,30,18,.55)}
 <p class="note" id="lmsg"></p><button class="btn" id="lb">Vào dashboard</button><p class="note">Lần đầu đăng nhập dùng mật khẩu mặc định 123456, sau đó bấm “Đổi mật khẩu” ở góc trên.</p></form></div>
 <header><div class="top"><div class="brand">OPPO Training<small>Miền Bắc 1</small></div><div class="sp"></div>
 <select id="af" aria-label="Lọc khu vực"></select><div class="chip"><span id="who"></span><button id="pw">Đổi mật khẩu</button><button id="out">Đăng xuất</button></div></div>
-<nav id="nav"><a href="#tong-quan">Tổng quan</a><a href="#kpi">Tiến độ KPI</a><a href="#xay-kenh">Xây kênh TikTok</a><a href="#thi-truong">Thị trường nhân sự</a><a href="#cai-dat">Cài đặt</a></nav></header>
+<nav id="nav"><a href="#tong-quan">Tổng quan</a><a href="#kpi">Tiến độ KPI</a><a href="#xay-kenh">Xây kênh TikTok</a><a href="#thi-truong">Thị trường nhân sự</a><a href="#hr-noi-bo">Dữ liệu HR nội bộ MB1</a><a href="#cai-dat">Cài đặt</a></nav></header>
 <main id="m"></main>
 <dialog id="dlg"><form class="f" id="df"></form></dialog>
 <script src="config.js"></script>
@@ -86,7 +86,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n||0).toLocaleString('vi-VN');
 const d0=new Date(),TODAY=`${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}-${String(d0.getDate()).padStart(2,'0')}`;
-const COLS=['areas','trainers','shops','pgs','tasks','channels','market'];
+const COLS=['areas','trainers','shops','pgs','tasks','channels','market','hr'];
 const S={};COLS.forEach(c=>S[c]={});
 let TT=null;
 let db=null,live=true,me=null,area='',tab='tong-quan',sset='pgs',q='';
@@ -116,7 +116,7 @@ const SC={
 function render(){
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+tab));
  const af=$('#af');af.innerHTML=opt('areas',area,'Tất cả khu vực');af.disabled=me&&me.role!=='Leader';
- const v={'tong-quan':vOverview,'kpi':vKpi,'xay-kenh':vKenh,'thi-truong':vMarket,'cai-dat':vSet}[tab]||vOverview;
+ const v={'tong-quan':vOverview,'kpi':vKpi,'xay-kenh':vKenh,'thi-truong':vMarket,'hr-noi-bo':vHR,'cai-dat':vSet}[tab]||vOverview;
  $('#m').innerHTML=(errMsg?`<div class="banner">${esc(errMsg)}</div>`:'')+v();
 }
 function vOverview(){
@@ -234,6 +234,31 @@ function vMarket(){
  <div class="grid"><div class="card"><h2>Thâm niên trung bình của PG</h2><div class="scroll"><table class="stack"><thead><tr><th>Khu vực</th>${BR.map(([,n])=>`<th class="n">${n}</th>`).join('')}<th class="n">Sao PG OPPO</th></tr></thead><tbody>${senT}</tbody></table></div><p class="note">Thâm niên tính bằng tháng theo số liệu nhập tại shop; th = tháng. Chỉ tính PG có ghi thâm niên.</p></div>
  <div class="card"><h2>PG OPPO theo loại shop</h2><table class="stack"><thead><tr><th>Khu vực</th><th class="n">Focus</th><th class="n">DT500</th><th class="n">Normal</th><th class="n">Tổng</th></tr></thead><tbody>${kindT}</tbody></table><p class="note">Shop vừa Focus vừa DT500 tính vào DT500 (giống app Data Nhân sự).</p></div></div>`;
 }
+
+/* ---------- Dữ liệu HR nội bộ MB1 (Google Sheet thống kê nhân sự thị trường) ---------- */
+function vHR(){
+ const hs=list('hr').sort((a,b)=>String(b.month).localeCompare(String(a.month))),h=hs[0];
+ if(!h)return `<h1>Dữ liệu HR nội bộ MB1</h1><div class="card"><p class="empty">Chưa có dữ liệu.</p></div>`;
+ const B=h.brands||[],AR=[['bn','Bắc Ninh'],['lc','Lào Cai'],['vt','Việt Trì']].filter(([k])=>!area||k===area);
+ const n1=v=>(+v||0).toFixed(1).replace('.',',');const mon=String(h.month).split('-').reverse().join('/');
+ const sum=k=>AR.reduce((s,[a])=>s+(+((h.shop||{})[a]||{})[k]||0),0);
+ const pgRow=(nm,r,b)=>{const t=r.reduce((s,x)=>s+(+x[0]||0),0);return `<tr><td>${b?'<b>'+esc(nm)+'</b>':esc(nm)}</td>${r.map((x,i)=>`<td class="n">${i?fmt(x[0]):'<b>'+fmt(x[0])+'</b>'}</td><td class="n note">${n1(x[1])}</td>`).join('')}<td class="n"><b>${fmt(t)}</b></td><td style="min-width:110px">${pbar(pct(r[0][0],t))}</td></tr>`};
+ const pgT=AR.map(([k,nm])=>pgRow(nm,h.pg[k]||[])).join('')+(area?'':pgRow('Toàn miền MB1',h.pg.all||[],1));
+ const shT=AR.map(([k,nm])=>{const x=(h.shop||{})[k]||{};return `<tr><td><b>${esc(nm)}</b></td><td class="n">${fmt(x.shop)}</td><td class="n">${fmt(x.opShop)}</td><td style="min-width:110px">${pbar(pct(x.opShop,x.shop))}</td><td class="n">${x.focusOp}/${x.focus}</td><td class="n">${x.dtOp}/${x.dt}</td><td class="n">${x.noOpComp?`<span class="tag w">${x.noOpComp}</span>`:'0'}</td></tr>`}).join('');
+ const saT=AR.map(([k,nm])=>Object.entries((h.sale||{})[k]||{}).map(([ch,r],i)=>`<tr><td>${i?'':'<b>'+esc(nm)+'</b>'}</td><td>${esc(ch)}</td>${r.map((x,j)=>`<td class="n">${j?fmt(x[0]):'<b>'+fmt(x[0])+'</b>'}</td><td class="n note">${x[0]?fmt(x[1]):'–'}</td>`).join('')}</tr>`).join('')).join('');
+ const T=h.tong||{},op=area?(h.pg[area]||[[0,0]])[0][0]:T.op,all=area?(h.pg[area]||[]).reduce((s,x)=>s+(+x[0]||0),0):T.pg;
+ const bh=B.map(b=>`<th class="n">${esc(b)}</th><th class="n note">TN</th>`).join('');
+ return `<h1>Dữ liệu HR nội bộ MB1 ${area?esc(nm('areas',area)):''}</h1><p class="sub">Nhân sự PG và Sale thị trường tháng ${esc(mon)} · nguồn ${esc(h.src||'Google Sheet')}, cập nhật ${esc(String(h.syncedAt||'').split('-').reverse().join('/'))}</p>
+ <div class="tiles"><div class="tile"><b>${fmt(all)}</b><span>PG các hãng</span></div>
+ <div class="tile"><b>${fmt(op)}</b><span>PG OPPO (${pct(op,all)}%)</span></div>
+ <div class="tile"><b>${fmt(all-op)}</b><span>PG đối thủ</span></div>
+ <div class="tile"><b>${area?n1((h.pg[area]||[[0,0]])[0][1]):n1(T.tn)} th</b><span>${area?'Thâm niên TB PG OPPO':'Thâm niên TB chung'}</span></div>
+ <div class="tile"><b>${pct(sum('opShop'),sum('shop'))}%</b><span>Shop có PG OPPO (${fmt(sum('opShop'))}/${fmt(sum('shop'))})</span></div>
+ <div class="tile ${sum('noOpComp')?'w':''}"><b>${fmt(sum('noOpComp'))}</b><span>Shop có PG đối thủ, chưa có PG OPPO</span></div></div>
+ <div class="card"><h2>PG và thâm niên theo hãng</h2><div class="scroll"><table class="stack"><thead><tr><th>Khu vực</th>${bh}<th class="n">Tổng</th><th>Tỷ lệ OPPO</th></tr></thead><tbody>${pgT}</tbody></table></div><p class="note">TN = thâm niên trung bình (tháng).</p></div>
+ <div class="grid"><div class="card"><h2>Độ phủ PG OPPO tại shop</h2><div class="scroll"><table class="stack"><thead><tr><th>Khu vực</th><th class="n">Shop</th><th class="n">Có PG OPPO</th><th>Tỷ lệ</th><th class="n">Focus có PG</th><th class="n">DT500 có PG</th><th class="n">Đối thủ có, OPPO chưa</th></tr></thead><tbody>${shT}</tbody></table></div></div>
+ <div class="card"><h2>Sale thị trường</h2><div class="scroll"><table class="stack"><thead><tr><th>Khu vực</th><th>Kênh</th>${bh}</tr></thead><tbody>${saT}</tbody></table></div><p class="note">TN = thâm niên trung bình (tháng).</p></div></div>`;
+}
 function vMarketSet(){
  const tabs=[['trainers','User Trainer'],['areas','Khu vực'],['pgs','Dữ liệu PG'],['shops','Dữ liệu shop'],['market','Shop thị trường']];
  let rows=list('market').filter(inArea);if(q)rows=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
@@ -336,7 +361,7 @@ $('#m').addEventListener('click',async e=>{const b=e.target.closest('button');if
 $('#m').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)}});
 $('#m').addEventListener('change',e=>{if(e.target.id==='csv'&&e.target.files[0])importCSV(e.target.files[0])});
 $('#af').onchange=e=>{area=e.target.value;LS.set('mb1-area',area);render()};
-function route(){const h=location.hash.slice(1);tab=['tong-quan','kpi','xay-kenh','thi-truong','cai-dat'].includes(h)?h:'tong-quan';render()}
+function route(){const h=location.hash.slice(1);tab=['tong-quan','kpi','xay-kenh','thi-truong','hr-noi-bo','cai-dat'].includes(h)?h:'tong-quan';render()}
 addEventListener('hashchange',route);
 
 /* ---------- Login ---------- */
