@@ -91,7 +91,7 @@ await Promise.all(Array.from({ length: CH.soLuongSongSong || 3 }, async () => {
     for (const e of r.ds) {
       if (!e.id || !e.timestamp) continue;
       const text = boDau([e.title, e.description].filter(Boolean).join(' ')).replace(/[^a-z0-9#]/g, '');
-      video.set(String(e.id), { id: String(e.id), h, d: ngayVN(e.timestamp * 1000), n: +e.view_count || 0, l: +e.like_count || 0, c: +e.comment_count || 0, s: +e.repost_count || 0, t: (CH.tinhTatCa || text.includes(TAG)) ? 1 : 0 });
+      video.set(String(e.id), { id: String(e.id), h, d: ngayVN(e.timestamp * 1000), n: +e.view_count || 0, l: +e.like_count || 0, c: +e.comment_count || 0, s: +e.repost_count || 0, t: (CH.tinhTatCa || text.includes(TAG)) ? 1 : 0, g: text.includes(TAG) ? 1 : 0 });   // g: video co gan hashtag
     }
     if (!GIA) await new Promise(z => setTimeout(z, 800));   // gian nhip de TikTok it chan
   }
