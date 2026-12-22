@@ -21,6 +21,7 @@ header{background:var(--g2);color:#fff;padding:14px max(4vw,16px) 0}
 .chip button{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;padding:0}
 header select{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:6px 10px;min-height:36px}
 header select option{color:#111}
+.fbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px}.fbar label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#6b7280;min-width:150px;flex:1 1 150px}.fbar select{min-height:38px;font-size:14px;text-transform:none;letter-spacing:0;font-weight:500}.fbar .acts{display:flex;gap:6px}.fbar .hint{flex-basis:100%;font-size:12px;color:#6b7280;margin:0}
 nav{display:flex;gap:4px;overflow-x:auto;margin-top:12px}
 nav a{flex:none;color:#d6ebe0;text-decoration:none;padding:12px 16px;font-weight:600;border-radius:10px 10px 0 0;white-space:nowrap}
 nav a.on{background:var(--bg);color:var(--g)}
@@ -74,7 +75,7 @@ dialog::backdrop{background:rgba(5,30,18,.55)}
 <label>Tên đăng nhập<input id="lu" autocomplete="username" autocapitalize="none" placeholder="VD: tranminhduc"></label><label>Mật khẩu<input id="lp" type="password" autocomplete="current-password"></label>
 <p class="note" id="lmsg"></p><button class="btn" id="lb">Vào dashboard</button><p class="note">Lần đầu đăng nhập dùng mật khẩu mặc định 123456, sau đó bấm “Đổi mật khẩu” ở góc trên.</p></form></div>
 <header><div class="top"><div class="brand">OPPO Training<small>Miền Bắc 1</small></div><div class="sp"></div>
-<select id="af" aria-label="Lọc khu vực"></select><div class="chip"><span id="who"></span><button id="pw">Đổi mật khẩu</button><button id="out">Đăng xuất</button></div></div>
+<div class="chip"><span id="who"></span><button id="pw">Đổi mật khẩu</button><button id="out">Đăng xuất</button></div></div>
 <nav id="nav"><a href="#tong-quan">Tổng quan</a><a href="#kpi">Tiến độ KPI</a><a href="#xay-kenh">Xây kênh TikTok</a><a href="#thi-truong">Thị trường nhân sự</a><a href="#hr-noi-bo">Dữ liệu HR nội bộ MB1</a><a href="#otraining">otraining</a><a href="#cai-dat">Cài đặt</a></nav></header>
 <main id="m"></main>
 <dialog id="dlg"><form class="f" id="df"></form></dialog>
@@ -89,12 +90,29 @@ const d0=new Date(),TODAY=`${d0.getFullYear()}-${String(d0.getMonth()+1).padStar
 const COLS=['areas','trainers','shops','pgs','tasks','channels','market','hr','okpi'];
 const S={};COLS.forEach(c=>S[c]={});
 let TT=null;
-let db=null,live=true,me=null,area='',tab='tong-quan',sset='pgs',q='',okm='',otb='',cdId='',cdSrc='',cdQ='';
+let db=null,live=true,me=null,area='',tab='tong-quan',sset='pgs',q='',okm='',otb='',cdId='',cdSrc='',cdQ='',ftr='',fst='',fch='';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const slug=s=>String(s||'').replace(/đ/g,'d').replace(/Đ/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const nm=(c,id)=>S[c][id]?.name||'';
 const list=c=>Object.entries(S[c]).map(([id,d])=>({id,...d}));
-const inArea=x=>!area||x.area===area;
+const isMWG=n=>/^(TGDĐ|ĐMX|MWG|Điện máy xanh|Thế giới di động)/i.test(String(n||'').trim());
+const chOf=x=>x.ch||(x.shop?S.shops[x.shop]?.name:'')||(x.pg?S.shops[S.pgs[x.pg]?.shop]?.name:'')||(/^SH/.test(x.code||'')?x.name:'')||'';
+const trOf=x=>x.role?x.id:x.trainer!==undefined?x.trainer:x.owner!==undefined?x.owner:x.pg?S.pgs[x.pg]?.trainer:undefined;
+const inArea=x=>{if(area&&x.area!==area)return false;
+ if(ftr){const t=trOf(x);if(t!==undefined&&t!==ftr)return false}
+ if(fst){const st=x.status==='Đang làm'||x.status==='Nghỉ việc'?x.status!=='Nghỉ việc':x.ocs?x.ocs!=='Đã nghỉ':null;if(st!==null&&st!==(fst==='on'))return false}
+ if(fch){const n=chOf(x);if(n&&isMWG(n)!==(fch==='mwg'))return false}
+ return true};
+function fbar(){const lead=!me||me.role==='Leader',trs=list('trainers').filter(t=>t.role!=='Leader'&&(!area||t.area===area)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'vi'));
+ const o=(v,l,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(l)}</option>`;
+ const agg=['thi-truong','hr-noi-bo','otraining'].includes(tab)&&(ftr||fst);
+ return `<div class="fbar" id="fbar"><label>Vùng<select disabled><option>MB1</option></select></label>
+ <label>Khu vực<select id="f-area" ${lead?'':'disabled'}>${o('','Tất cả khu vực',area)}${list('areas').map(a=>o(a.id,a.name,area)).join('')}</select></label>
+ <label>Trainer<select id="f-tr">${o('','Tất cả Trainer',ftr)}${trs.map(t=>o(t.id,t.name,ftr)).join('')}</select></label>
+ <label>Trạng thái NV<select id="f-st">${o('','Tất cả',fst)}${o('on','Còn làm',fst)}${o('off','Đã nghỉ',fst)}</select></label>
+ <label>Kênh<select id="f-ch">${o('','Tất cả',fch)}${o('mwg','MWG (TGDĐ + ĐMX)',fch)}${o('oka','OKA (còn lại)',fch)}</select></label>
+ <div class="acts"><button class="btn" id="f-ok">Áp dụng</button>${area&&lead||ftr||fst||fch?'<button class="btn o" id="f-clr">Xoá lọc</button>':''}</div>
+ ${agg?'<p class="hint">Mục này là số tổng hợp theo khu vực: lọc Trainer / Trạng thái chỉ áp dụng cho bảng có chi tiết theo Trainer hoặc nhân viên.</p>':''}</div>`}
 const status=t=>+t.progress>=100?['Hoàn thành','']:(t.deadline&&t.deadline<TODAY?['Trễ hạn','w']:['Đang làm','m']);
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 const pbar=(v,w)=>`<div class="pc"><div class="bar ${w?'w':''}"><i style="width:${Math.min(100,Math.max(0,v))}%"></i></div><em>${v}%</em></div>`;
@@ -115,9 +133,8 @@ const SC={
 /* ---------- Render ---------- */
 function render(){
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+tab));
- const af=$('#af');af.innerHTML=opt('areas',area,'Tất cả khu vực');af.disabled=me&&me.role!=='Leader';
  const v={'tong-quan':vOverview,'kpi':vKpi,'xay-kenh':vKenh,'thi-truong':vMarket,'hr-noi-bo':vHR,'otraining':vOtr,'cai-dat':vSet}[tab]||vOverview;
- $('#m').innerHTML=(errMsg?`<div class="banner">${esc(errMsg)}</div>`:'')+v();
+ $('#m').innerHTML=(errMsg?`<div class="banner">${esc(errMsg)}</div>`:'')+fbar()+v();
 }
 function vOverview(){
  const pg=list('pgs').filter(inArea),act=pg.filter(p=>p.status==='Đang làm'),tr=act.filter(p=>p.trained);
@@ -272,7 +289,7 @@ function vCampaign(cds){
  const filt=`<div class="card"><div class="hd" style="flex-wrap:wrap;gap:8px"><input type="search" id="cdq" placeholder="Tìm chiến dịch (VD: Reno, T10)…" value="${esc(cdQ)}" style="max-width:240px">
  <select id="cdsel" style="max-width:260px"><option value="">Tất cả chiến dịch (${L.length})</option>${L.map(c=>`<option value="${c.cid}" ${String(c.cid)===cdId?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
  <select id="cdsrc" style="max-width:160px"><option value="">Nội bộ + Đối tác</option><option value="nb" ${cdSrc==='nb'?'selected':''}>Nội bộ</option><option value="dt" ${cdSrc==='dt'?'selected':''}>Đối tác</option></select></div>
- <p class="note">Lọc khu vực dùng ô "Tất cả khu vực" trên cùng. Chọn một chiến dịch để xem bảng chi tiết như otraining.</p></div>`;
+ <p class="note">Lọc khu vực ở thanh bộ lọc trên cùng. Chọn một chiến dịch để xem bảng chi tiết như otraining.</p></div>`;
  if(!cur){return filt+`<div class="card"><h2>Tổng hợp chiến dịch (${area?esc(nm('areas',area)):'toàn miền MB1'})</h2><div class="scroll"><table class="stack"><thead><tr><th>Chiến dịch</th>${cdSrc!=='dt'?'<th>Pass Check shop</th><th>HV Offline</th>':''}${cdSrc!=='nb'?'<th>Shop F2F hoàn thành</th><th>Workshop</th>':''}<th></th></tr></thead><tbody>${L.map(c=>{const k=cdKey(c);return `<tr><td><b>${esc(c.name)}</b></td>${cdSrc!=='dt'?pc(k.cs)+pc(k.off):''}${cdSrc!=='nb'?pc(k.f2)+pc(k.ws):''}<td class="n"><button class="btn o s" data-cd="${c.cid}">Xem</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Không có chiến dịch phù hợp.</td></tr>'}</tbody></table></div></div>`}
  const tb=(t)=>{const h=t[0],rows=t.slice(1).filter(r=>r[0]==='MB1'?!area:(!area||AREA_OF[r[0]]===area)).filter(r=>r[0]==='MB1'||AREA_OF[r[0]]);
   return `<div class="card"><h2>${cdTitle(h)}</h2><div class="scroll"><table class="stack"><thead><tr>${h.map((x,i)=>`<th class="${i?'n':''}">${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,i)=>i?`<td class="n">${esc(x)}</td>`:`<td>${r[0]==='MB1'?'<b>Toàn miền MB1</b>':esc(nm('areas',AREA_OF[x])||x)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}" class="empty">Chưa có số liệu.</td></tr>`}</tbody></table></div></div>`};
@@ -286,7 +303,7 @@ function vOtr(){
  if(!ks.length&&!fm&&!a2&&!ds)return `<h1>otraining</h1><div class="card"><p class="empty">Chưa có dữ liệu otraining.</p></div>`;
  const k=ks.find(x=>x.month===okm)||ks[0],mon=m=>String(m).split('-').reverse().join('/'),n1=v=>String(v).replace('.',',');
  const trA=id=>S.trainers[id]?.area||'';
- const kTr=k?Object.entries(k.tr||{}).filter(([id])=>!area||trA(id)===area).sort((a,b)=>b[1][2]-a[1][2]):[];
+ const kTr=k?Object.entries(k.tr||{}).filter(([id])=>(!area||trA(id)===area)&&(!ftr||id===ftr)).sort((a,b)=>b[1][2]-a[1][2]):[];
  const kTb=k?`<div class="card" id="o-kpi"><div class="hd"><h2>Báo cáo KPI Trainer</h2><select id="okm" style="max-width:160px">${ks.map(x=>`<option value="${esc(x.month)}" ${x===k?'selected':''}>Tháng ${esc(mon(x.month))}</option>`).join('')}</select></div>
  <p class="note">Kỳ ${esc(k.period||'')} · Trung bình miền <b>${n1(k.avg)}%</b></p>
  <div class="scroll"><table class="stack"><thead><tr><th>Chỉ tiêu (trung bình miền)</th><th class="n">Thực tế</th><th class="n">Mục tiêu</th><th>Hoàn thành</th></tr></thead><tbody>${(k.goals||[]).map(g=>`<tr><td>${esc(g[0])}</td><td class="n">${fmt(g[2])}</td><td class="n">${fmt(g[3])}</td><td style="min-width:120px">${pbar(Math.round(g[1]),g[1]<70)}</td></tr>`).join('')}</tbody></table></div>
@@ -305,7 +322,7 @@ function vOtr(){
  const hbar=(rows)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(([l,v])=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="width:96px;font-size:12px">${esc(l)}</span><div class="bar" style="flex:1"><i style="width:${v/mx*100}%"></i></div><b style="width:36px;text-align:right;font-size:12px">${fmt(v)}</b></div>`).join('')};
  const dsT=ds?`<div class="grid" id="o-dash"><div class="card"><h2>PG theo kênh</h2>${hbar(ds.kenh)}</div><div class="card"><h2>PG theo học vị</h2>${hbar(ds.hv)}</div></div><p class="note">Dashboard chung otraining, toàn miền.</p>`:'';
  const s5T=s5?`<div class="card" id="o-s5"><h2>Chiến dịch · Sale 5 sao (test Online)</h2><div class="scroll"><table class="stack"><thead><tr><th>Chiến dịch</th>${AR.map(([,n])=>`<th>${n}</th>`).join('')}${area?'':'<th>Toàn miền</th>'}</tr></thead><tbody>${s5.c.map(([id,n,g])=>{const all=['bn','lc','vt'].reduce((a,k)=>(g[k]||[0,0,0]).map((v,i)=>a[i]+v),[0,0,0]);const cell=x=>`<td style="min-width:130px">${pbar(pct(x[2],x[0]),pct(x[2],x[0])<70)}<span class="note">${x[1]}/${x[0]} đã làm · ${x[2]} đạt 100đ</span></td>`;return `<tr><td><b>${esc(n)}</b></td>${AR.map(([k])=>cell(g[k]||[0,0,0])).join('')}${area?'':cell(all)}</tr>`}).join('')}</tbody></table></div><p class="note">% Sale đạt 100 điểm. Chưa có bài học: ${esc((s5.noLesson||[]).join(', '))}.</p></div>`:'';
- const shT=sh?`<div class="card" id="o-shop"><h2>Quản lý Shop (otraining)</h2><div class="scroll"><table class="stack"><thead><tr><th>Trainer</th><th>Khu vực</th><th class="n">Shop</th><th class="n">Có PG</th><th>Tỷ lệ có PG</th></tr></thead><tbody>${Object.entries(sh.tr).filter(([id])=>id!=='na'&&(!area||trA(id)===area)).sort((a,b)=>b[1][0]-a[1][0]).map(([id,r])=>`<tr><td><b>${esc(nm('trainers',id))}</b></td><td>${esc(nm('areas',trA(id)))}</td><td class="n">${fmt(r[0])}</td><td class="n">${fmt(r[1])}</td><td style="min-width:120px">${pbar(pct(r[1],r[0]))}</td></tr>`).join('')}${area||!sh.tr.na?'':`<tr><td>Chưa gán Trainer</td><td></td><td class="n">${fmt(sh.tr.na[0])}</td><td class="n">${fmt(sh.tr.na[1])}</td><td></td></tr>`}</tbody></table></div><p class="note">Tổng ${fmt(sh.total)} shop trên otraining.</p></div>`:'';
+ const shT=sh?`<div class="card" id="o-shop"><h2>Quản lý Shop (otraining)</h2><div class="scroll"><table class="stack"><thead><tr><th>Trainer</th><th>Khu vực</th><th class="n">Shop</th><th class="n">Có PG</th><th>Tỷ lệ có PG</th></tr></thead><tbody>${Object.entries(sh.tr).filter(([id])=>id!=='na'&&(!area||trA(id)===area)&&(!ftr||id===ftr)).sort((a,b)=>b[1][0]-a[1][0]).map(([id,r])=>`<tr><td><b>${esc(nm('trainers',id))}</b></td><td>${esc(nm('areas',trA(id)))}</td><td class="n">${fmt(r[0])}</td><td class="n">${fmt(r[1])}</td><td style="min-width:120px">${pbar(pct(r[1],r[0]))}</td></tr>`).join('')}${area||!sh.tr.na?'':`<tr><td>Chưa gán Trainer</td><td></td><td class="n">${fmt(sh.tr.na[0])}</td><td class="n">${fmt(sh.tr.na[1])}</td><td></td></tr>`}</tbody></table></div><p class="note">Tổng ${fmt(sh.total)} shop trên otraining.</p></div>`:'';
  const dtT=dt?`<div class="card" id="o-dt"><h2>Đấu trường · ${esc(dt.campaign)} (PG đối tác)</h2><div class="scroll"><table class="stack"><thead><tr><th>Khu vực</th><th class="n">PG đối tác</th><th class="n">Đã tham gia</th><th class="n">Đạt KPI / Target</th><th>Hoàn thành KPI</th><th class="n">Đang thi đấu</th><th class="n">Bị loại</th></tr></thead><tbody>${[...AR,...(area?[]:[['all','Toàn miền MB1']])].map(([k,n])=>{const r=dt.g[k]||[0,0,0,0,0,0,0];return `<tr><td>${k==='all'?'<b>'+n+'</b>':n}</td><td class="n">${fmt(r[0])}</td><td class="n">${fmt(r[2])}</td><td class="n">${fmt(r[3])}/${fmt(r[4])}</td><td style="min-width:120px">${pbar(pct(r[3],r[4]))}</td><td class="n">${fmt(r[5])}</td><td class="n">${fmt(r[6])}</td></tr>`}).join('')}</tbody></table></div><p class="note">${esc(dt.cur||'')}</p></div>`:'';
  const ttN=tt?`<div id="o-ttn">${ttC(tt.noibo,'Truyền thông nội bộ')}<p class="note">Số toàn miền, otraining cập nhật ${esc(tt.asOf||'')}.</p></div>`:'',ttD=tt?`<div id="o-ttd">${ttC(tt.doitac,'Truyền thông đối tác')}<p class="note">Số toàn miền, otraining cập nhật ${esc(tt.asOf||'')}.</p></div>`:'';
  const cds=Object.values(O).filter(x=>x.type==='cd').sort((a,b)=>b.cid-a.cid);
@@ -413,11 +430,14 @@ $('#m').addEventListener('click',async e=>{const b=e.target.closest('button');if
  else if(b.dataset.del){const [c,id]=b.dataset.del.split(':');confirmDel(c,id)}
  else if(b.dataset.ss){sset=b.dataset.ss;q='';render()}
  else if(b.dataset.cd!==undefined){cdId=b.dataset.cd;render();scrollTo(0,0)}
+ else if(b.id==='f-ok'){const lead=!me||me.role==='Leader';if(lead)area=$('#f-area').value;ftr=$('#f-tr').value;fst=$('#f-st').value;fch=$('#f-ch').value;
+  if(ftr&&S.trainers[ftr]?.area&&lead)area=S.trainers[ftr].area;if(ftr&&area&&S.trainers[ftr]?.area&&S.trainers[ftr].area!==area)ftr='';
+  LS.set('mb1-area',area);LS.set('mb1-f',JSON.stringify({ftr,fst,fch}));render()}
+ else if(b.id==='f-clr'){if(!me||me.role==='Leader')area='';ftr=fst=fch='';LS.set('mb1-area',area);LS.set('mb1-f','{}');render()}
  else if(b.dataset.otb){otb=b.dataset.otb;LS.set('mb1-otb',otb);render()}
  else if(b.id==='cp'){try{await navigator.clipboard.writeText(toCSV());b.textContent='Đã copy'}catch(_){alertNote('Trình duyệt chặn copy.')}}});
 $('#m').addEventListener('input',e=>{if(e.target.id==='cdq'){cdQ=e.target.value;const p=e.target.selectionStart;render();const n=$('#cdq');n.focus();n.setSelectionRange(p,p);return}if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)}});
-$('#m').addEventListener('change',e=>{if(e.target.id==='csv'&&e.target.files[0])importCSV(e.target.files[0]);else if(e.target.id==='okm'){okm=e.target.value;render()}else if(e.target.id==='cdsel'){cdId=e.target.value;render()}else if(e.target.id==='cdsrc'){cdSrc=e.target.value;render()}});
-$('#af').onchange=e=>{area=e.target.value;LS.set('mb1-area',area);render()};
+$('#m').addEventListener('change',e=>{if(e.target.id==='csv'&&e.target.files[0])importCSV(e.target.files[0]);else if(e.target.id==='okm'){okm=e.target.value;render()}else if(e.target.id==='f-area'){const a=e.target.value,t=$('#f-tr'),cur=t.value;t.innerHTML='<option value="">Tất cả Trainer</option>'+list('trainers').filter(x=>x.role!=='Leader'&&(!a||x.area===a)).map(x=>`<option value="${esc(x.id)}" ${x.id===cur?'selected':''}>${esc(x.name)}</option>`).join('')}else if(e.target.id==='cdsel'){cdId=e.target.value;render()}else if(e.target.id==='cdsrc'){cdSrc=e.target.value;render()}});
 function route(){const h=location.hash.slice(1);tab=['tong-quan','kpi','xay-kenh','thi-truong','hr-noi-bo','otraining','cai-dat'].includes(h)?h:'tong-quan';render()}
 addEventListener('hashchange',route);
 
@@ -444,7 +464,7 @@ async function boot(){
  else if(st!=='member'){lmsg('Tài khoản '+user+' chưa được Leader tạo trong mục Cài đặt.');await db.auth.signOut();return}
  try{await loadAll()}catch(e){lmsg('Lỗi tải dữ liệu: '+e.message);return}
  const u=list('trainers').find(t=>slug(t.user)===user);
- me=u||{name:user,role:'Leader'};area=me.role==='Leader'?(LS.get('mb1-area')||''):(me.area||'');
+ me=u||{name:user,role:'Leader'};area=me.role==='Leader'?(LS.get('mb1-area')||''):(me.area||'');try{const f=JSON.parse(LS.get('mb1-f')||'{}');ftr=f.ftr||'';fst=f.fst||'';fch=f.fch||''}catch(_){}
  $('#who').textContent=me.name;$('#login').style.display='none';lmsg('');route();
 }
 $('#lf').onsubmit=async e=>{e.preventDefault();if(!db)return;const email=mail($('#lu').value),password=$('#lp').value;
