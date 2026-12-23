@@ -1,6 +1,6 @@
 // Service worker Trainer Hub MB1: chỉ cache giao diện (HTML, JS, icon).
 // Không cache dữ liệu Supabase hay robot TikTok: số liệu luôn lấy mới từ mạng.
-const CACHE = 'mb1-shell-v2';
+const CACHE = 'mb1-shell-v3';
 const SHELL = ['./', './index.html', './config.js', './local-db.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
@@ -19,7 +19,8 @@ self.addEventListener('fetch', e => {
   const isLib = url.hostname === 'cdn.jsdelivr.net' || url.hostname.endsWith('gstatic.com') || url.hostname === 'fonts.googleapis.com';
   if (!sameOrigin && !isLib) return;
   // Mạng trước, mất mạng thì dùng bản đã lưu (để luôn nhận bản giao diện mới nhất)
-  e.respondWith(fetch(req).then(res => {
+  // cache:'no-cache' = luôn hỏi lại máy chủ, tránh bản cũ 10 phút của GitHub Pages
+  e.respondWith(fetch(req, sameOrigin ? { cache: 'no-cache' } : undefined).then(res => {
     if (res.ok && (sameOrigin || isLib)) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(req, cp)); }
     return res;
   }).catch(() => caches.match(req).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
