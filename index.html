@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Training MB1 Dashboard</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#016C38"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainer Hub"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: nội bộ, gọn, như bảng theo dõi của phòng đào tạo
@@ -825,4 +826,5 @@ $('#pw').onclick=()=>{const f=$('#df');f.innerHTML=`<h2>Đổi mật khẩu</h2>
 async function refresh(){if(!me||$('#dlg').open)return;try{await loadAll();errMsg=''}catch(e){errMsg='Mất kết nối dữ liệu: '+e.message}render()}
 setInterval(refresh,60000);addEventListener('focus',refresh);
 if(db)boot();
-}</script></body></html>
+}</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script></body></html>
