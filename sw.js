@@ -1,6 +1,6 @@
 // Service worker Trainer Hub MB1: chỉ cache giao diện (HTML, JS, icon).
 // Không cache dữ liệu Supabase hay robot TikTok: số liệu luôn lấy mới từ mạng.
-const CACHE = 'mb1-shell-v1';
+const CACHE = 'mb1-shell-v2';
 const SHELL = ['./', './index.html', './config.js', './local-db.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {

@@ -154,11 +154,11 @@ dialog::backdrop{background:rgba(5,30,18,.55)}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body class="app">
 <div id="login"><form class="card f" id="lf"><div><h1 style="color:var(--g)">Training MB1</h1><p class="sub">Đăng nhập để vào dashboard</p></div>
 <label>Tên đăng nhập<input id="lu" autocomplete="username" autocapitalize="none" placeholder="VD: tranminhduc"></label><label>Mật khẩu<input id="lp" type="password" autocomplete="current-password"></label>
-<p class="note" id="lmsg"></p><button class="btn" id="lb">Vào dashboard</button><p class="note">Lần đầu đăng nhập dùng mật khẩu mặc định 123456, sau đó bấm “Đổi mật khẩu” ở góc trên.</p></form></div>
+<p class="note" id="lmsg"></p><button class="btn" id="lb">Vào dashboard</button><button type="button" class="btn instb" id="inst2" hidden style="background:var(--gl,#EAF4EE);color:#016C38">📲 Cài app về điện thoại</button><p class="note">Lần đầu đăng nhập dùng mật khẩu mặc định 123456, sau đó bấm “Đổi mật khẩu” ở góc trên.</p></form></div>
 <aside id="side"><div class="logo"><i>MB1</i><div><b>MIỀN BẮC 1</b><small>OPPO VN · <span id="smo"></span></small></div></div>
 <nav id="nav"><div class="grp">HOẠT ĐỘNG</div><a href="#tong-quan"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#hr"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.4.2 4 1.8 4.5 4.5"/></svg>Tổng quan HR</a><a href="#kpi"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Tiến độ KPI</a><a href="#so"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 5-6"/></svg>DATA S.O</a><a href="#xay-kenh"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Xây kênh</a><div class="grp">CÔNG CỤ</div><a href="#cai-dat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cài đặt</a><a href="#data"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg>DATA</a><a href="#mo-rong"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg>Mở rộng</a><a href="#tai-khoan"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/></svg>Tài khoản</a></nav>
 <div class="side-me"><span class="av" id="av2"></span><span id="who2"></span></div></aside>
-<div class="col"><header class="tb"><h1 id="pt">Tổng quan</h1><div class="sp"></div><div class="chip"><span class="av" id="av"></span><span><b id="who"></b><small id="role"></small></span><a href="#tai-khoan" style="color:inherit;font-weight:600;font-size:13px;text-decoration:none">Tài khoản của tôi</a><button id="pw">Đổi mật khẩu</button><button id="out">Đăng xuất</button></div></header>
+<div class="col"><header class="tb"><h1 id="pt">Tổng quan</h1><div class="sp"></div><button class="btn instb" id="inst" hidden style="min-height:34px;font-size:13px;padding:0 12px">📲 Cài app</button><div class="chip"><span class="av" id="av"></span><span><b id="who"></b><small id="role"></small></span><a href="#tai-khoan" style="color:inherit;font-weight:600;font-size:13px;text-decoration:none">Tài khoản của tôi</a><button id="pw">Đổi mật khẩu</button><button id="out">Đăng xuất</button></div></header>
 <div class="strip" id="strip"></div>
 <main id="m"></main></div>
 <dialog id="dlg"><form class="f" id="df"></form></dialog>
@@ -827,4 +827,19 @@ async function refresh(){if(!me||$('#dlg').open)return;try{await loadAll();errMs
 setInterval(refresh,60000);addEventListener('focus',refresh);
 if(db)boot();
 }</script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script></body></html>
+<div id="insthelp" hidden style="position:fixed;left:12px;right:12px;bottom:16px;z-index:50;background:#016C38;color:#fff;border-radius:14px;padding:14px 16px;font:500 14px Montserrat,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)"></div>
+<script>{
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const bs=[...document.querySelectorAll('.instb')],show=v=>bs.forEach(x=>x.hidden=!v),h=document.getElementById('insthelp');let ev=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const tip=t=>{h.textContent=t;h.hidden=false;setTimeout(()=>h.hidden=true,9000)};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;show(true)});
+addEventListener('appinstalled',()=>{show(false);tip('Đã cài app Trainer Hub. Mở bằng icon MB1 trên màn hình chính.')});
+if(!standalone&&(ios||/android/i.test(navigator.userAgent)))show(true);
+bs.forEach(x=>x.addEventListener('click',async()=>{
+ if(ev){ev.prompt();await ev.userChoice;ev=null;return}
+ if(ios)tip('Trên iPhone: mở trang này bằng Safari › bấm nút Chia sẻ (ô vuông có mũi tên) › chọn "Thêm vào MH chính".');
+ else tip('Trên Android: mở trang này bằng Chrome › bấm menu ⋮ góc trên phải › chọn "Thêm vào màn hình chính" hoặc "Cài đặt ứng dụng". Nếu đang mở trong Zalo/Facebook, chọn "Mở bằng trình duyệt" trước.');
+}));
+}</script></body></html>
