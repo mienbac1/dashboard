@@ -173,7 +173,7 @@ const d0=new Date(),TODAY=`${d0.getFullYear()}-${String(d0.getMonth()+1).padStar
 const COLS=['areas','trainers','shops','pgs','tasks','channels','market','hr','okpi','so'];
 const S={};COLS.forEach(c=>S[c]={});
 let TT=null;
-let hrs='',kg='',ks='',kcd='',mrs='',pgq='',pgp=1,db=null,live=true,me=null,area='',tab='tong-quan',sset='pgs',q='',okm='',otb='',cdId='',cdSrc='',cdQ='',ftr='',fst='',fch='';
+let ktag='',hrs='',kg='',ks='',kcd='',mrs='',pgq='',pgp=1,db=null,live=true,me=null,area='',tab='tong-quan',sset='pgs',q='',okm='',otb='',cdId='',cdSrc='',cdQ='',ftr='',fst='',fch='';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const slug=s=>String(s||'').replace(/đ/g,'d').replace(/Đ/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const nm=(c,id)=>S[c][id]?.name||'';
@@ -508,29 +508,37 @@ function ttStat(){
  TT.video.forEach(v=>{if(!v.t||v.d<m1)return;const s=o[v.h]||(o[v.h]={v:0,n:0,pv:0,pn:0,g:0});if(v.d>=m0){s.v++;s.n+=+v.n||0;if(v.g)s.g++}else{s.pv++;s.pn+=+v.n||0}});
  o._lbl=[m0,day(0),m1,day(7)].map(d=>d.slice(8,10)+'/'+d.slice(5,7));return o;
 }
+function ttTag(){const T=(TT&&TT.theoDoiTag&&TT.theoDoiTag[0])||'VOR17',o={};
+ (TT&&TT.video||[]).forEach(v=>{if(!(v.tg||[]).includes(T))return;const s=o[v.h]||(o[v.h]={v:0,n:0,d:''});s.v++;s.n+=+v.n||0;if(v.d>s.d)s.d=v.d});return {T,o,on:!!(TT&&TT.theoDoiTag&&TT.theoDoiTag.includes(T))}}
 function dl(c,p){c=+c||0;p=+p||0;if(!p&&!c)return '<span class="note">–</span>';if(!p)return '<span class="tag">mới</span>';const g=Math.round((c-p)/p*100);return `<span class="tag ${g<0?'w':''}">${g>=0?'▲ +':'▼ '}${g}%</span>`}
 function vKenh(){
  const tt=ttStat(),hs=c=>String(c.extra||c.handle||'').split(/[\s,]+/).map(h=>h.replace(/^@/,'').toLowerCase()).filter(Boolean);
  const st=c=>hs(c).reduce((o,h)=>{const x=tt[h];if(x){o.v+=x.v;o.n+=x.n;o.pv+=x.pv;o.pn+=x.pn;o.g+=x.g}return o},{v:0,n:0,pv:0,pn:0,g:0});
  const ch=list('channels').filter(c=>inArea(c)&&c.ocs!=='Đã nghỉ').map(c=>{if(!tt)return {...c,pv:0,pn:0,tg:0};const x=st(c);return {...c,videos:x.v,views:x.n,pv:x.pv,pn:x.pn,tg:x.g}}).sort((a,b)=>b.followers-a.followers||b.views-a.views);
+ const TG=ttTag(),tka=TT&&TT.taiKhoan||{};ch.forEach(c=>{const h=hs(c);let v=0,n=0,d='';h.forEach(x=>{const y=TG.o[x];if(y){v+=y.v;n+=y.n;if(y.d>d)d=y.d}});c.tgv=v;c.tgn=n;c.tgd=d;c.tgs=v?'y':(h.length&&h.every(x=>tka[x]&&!tka[x].ok&&tka[x].quet))?'e':'n'});
  const sum=(k,a=ch)=>a.reduce((s,c)=>s+(+c[k]||0),0),fol=sum('followers');
  const tg=sum('tg'),vw=sum('views'),pvw=sum('pn'),vd=sum('videos'),pvd=sum('pv'),ka=ch.filter(c=>+c.videos>0).length,kp=ch.filter(c=>+c.pv>0).length;
  const L=tt?tt._lbl:null,wk=L?`Tuần này ${L[0]}–${L[1]} so với tuần trước ${L[2]}–${L[3]}`:'';
  const rk=fol?'followers':'views',top=[...ch].sort((a,b)=>b[rk]-a[rk]).filter(c=>+c[rk]>0),mx=Math.max(1,...top.map(c=>+c[rk]));
  const rank=top.slice(0,8).map(c=>`<div class="row"><span>${esc(c.name)}</span><div class="bar"><i style="width:${pct(+c[rk],mx)}%"></i></div><b>${fmt(c[rk])}</b></div>`).join('');
  const rb=TT?`<p class="note">${wk}. Nguồn: robot quét TikTok, ${TT.tinhTatCa?'tính mọi video của kênh đã đăng ký':'chỉ tính video có #'+esc(TT.hashtag||'')}; view là lượt xem hiện tại của video đăng trong tuần · cập nhật ${esc(new Date(TT.capNhat).toLocaleString('vi-VN'))} · đọc được ${TT.docDuoc}/${TT.luotNay} kênh. <a href="tiktok/" target="_blank">Xem trang chi tiết ›</a></p>`:'<p class="note">Robot quét TikTok chưa có kết quả. <a href="tiktok/" target="_blank">Trang robot ›</a></p>';
- const ar=list('areas').filter(a=>!area||a.id===area).map(a=>{const c=ch.filter(x=>x.area===a.id),v=sum('videos',c),pv=sum('pv',c),n=sum('views',c),pn=sum('pn',c),k=c.filter(x=>+x.videos>0).length,kp=c.filter(x=>+x.pv>0).length,g=sum('tg',c);
-  return `<tr><td><b>${esc(a.name)}</b></td><td class="n">${k}/${c.length}</td><td class="n">${kp}</td><td class="n">${v}</td><td class="n">${pv}</td><td class="n">${dl(v,pv)}</td><td class="n">${fmt(n)}</td><td class="n">${fmt(pn)}</td><td class="n">${dl(n,pn)}</td></tr>`}).join('');
- const rows=ch.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="note">${esc(c.handle)}</div></td><td>${esc(nm('areas',c.area))}</td><td class="n">${esc(c.videos)}</td><td class="n">${esc(c.pv)}</td><td class="n">${fmt(c.views)}</td><td class="n">${fmt(c.pn)}</td><td class="n">${dl(c.views,c.pn)}</td><td class="n"><button class="btn o s" data-ed="channels:${esc(c.id)}">Sửa</button></td></tr>`).join('');
+ const ar=list('areas').filter(a=>!area||a.id===area).map(a=>{const c=ch.filter(x=>x.area===a.id),v=sum('videos',c),pv=sum('pv',c),n=sum('views',c),pn=sum('pn',c),k=c.filter(x=>+x.videos>0).length,kp=c.filter(x=>+x.pv>0).length,g=sum('tg',c),ty=c.filter(x=>x.tgs==='y').length;
+  return `<tr><td><b>${esc(a.name)}</b></td><td class="n"><b>${ty}/${c.length}</b> <span class="note">(${pct(ty,c.length)}%)</span></td><td class="n">${k}/${c.length}</td><td class="n">${kp}</td><td class="n">${v}</td><td class="n">${pv}</td><td class="n">${dl(v,pv)}</td><td class="n">${fmt(n)}</td><td class="n">${fmt(pn)}</td><td class="n">${dl(n,pn)}</td></tr>`}).join('');
+ const tgC=c=>c.tgs==='y'?`<span class="tag">✓ ${c.tgv} video</span><div class="note">${fmt(c.tgn)} view · ${esc(c.tgd.slice(8,10)+'/'+c.tgd.slice(5,7))}</div>`:c.tgs==='e'?'<span class="tag m">Chưa đọc được</span>':'<span class="tag w">Chưa lên</span>';
+ const chF=ch.filter(c=>!ktag||c.tgs===ktag||(ktag==='n'&&c.tgs==='e'));
+ const rows=chF.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="note">${esc(c.handle)}</div></td><td>${esc(nm('areas',c.area))}</td><td>${tgC(c)}</td><td class="n">${esc(c.videos)}</td><td class="n">${esc(c.pv)}</td><td class="n">${fmt(c.views)}</td><td class="n">${fmt(c.pn)}</td><td class="n">${dl(c.views,c.pn)}</td><td class="n"><button class="btn o s" data-ed="channels:${esc(c.id)}">Sửa</button></td></tr>`).join('');
  const actPg=list('pgs').filter(p=>inArea(p)&&p.status==='Đang làm').length;
+ const ny=ch.filter(c=>c.tgs==='y').length,nn=ch.length-ny,tgv=sum('tgv');
+ const tgBar=`<div class="utabs" style="margin-top:4px">${tabsH('ktag',ktag,[['','Tất cả ('+ch.length+')'],['y','Đã lên #'+esc(TG.T)+' ('+ny+')'],['n','Chưa lên ('+nn+')']])}</div>${TG.on?'':`<p class="note">Robot bắt đầu dò #${esc(TG.T)} từ lượt quét kế tiếp (6h sáng hằng ngày), cần 1–2 lượt để quét hết các kênh.</p>`}`;
  return `<h1>Xây kênh TikTok</h1><p class="sub">${ch.length} kênh trên ${actPg} PG đang làm (${pct(ch.length,actPg)}% phủ kênh)</p>${rb}
  <div class="tiles"><div class="tile"><b>${ch.length}</b><span>Kênh đang hoạt động</span></div>
  <div class="tile"><b>${ka}</b><span>Kênh có video tuần này · tuần trước ${kp} ${dl(ka,kp)}</span></div>
  <div class="tile"><b>${fmt(vd)}</b><span>Video tuần này · tuần trước ${fmt(pvd)} ${dl(vd,pvd)}</span></div>
  <div class="tile"><b>${fmt(vw)}</b><span>View tuần này · tuần trước ${fmt(pvw)} ${dl(vw,pvw)}</span></div>
+ <div class="tile"><b>${ny}/${ch.length}</b><span>Kênh đã lên #${esc(TG.T)} (${pct(ny,ch.length)}%) · ${fmt(tgv)} video</span></div>
  <div class="tile"><b>${fmt(fol)}</b><span>Tổng follower</span></div></div>
- <div class="card"><h2>So sánh theo khu vực</h2><table class="stack"><thead><tr><th>Khu vực</th><th class="n">Kênh có video (tuần này)</th><th class="n">Tuần trước</th><th class="n">Video tuần này</th><th class="n">Tuần trước</th><th class="n">±</th><th class="n">View tuần này</th><th class="n">Tuần trước</th><th class="n">±</th></tr></thead><tbody>${ar}</tbody></table></div>
- <div class="grid"><div class="card"><div class="hd"><h2>Danh sách kênh</h2><button class="btn s" data-add="channels">+ Thêm kênh</button></div><table class="stack"><thead><tr><th>Kênh</th><th>Khu vực</th><th class="n">Video tuần này</th><th class="n">Tuần trước</th><th class="n">View tuần này</th><th class="n">Tuần trước</th><th class="n">± View</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="8" class="empty">Chưa có kênh.</td></tr>'}</tbody></table></div>
+ <div class="card"><h2>So sánh theo khu vực</h2><table class="stack"><thead><tr><th>Khu vực</th><th class="n">Đã lên #${esc(TG.T)}</th><th class="n">Kênh có video (tuần này)</th><th class="n">Tuần trước</th><th class="n">Video tuần này</th><th class="n">Tuần trước</th><th class="n">±</th><th class="n">View tuần này</th><th class="n">Tuần trước</th><th class="n">±</th></tr></thead><tbody>${ar}</tbody></table></div>
+ <div class="grid"><div class="card"><div class="hd"><h2>Danh sách kênh</h2><button class="btn s" data-add="channels">+ Thêm kênh</button></div>${tgBar}<table class="stack"><thead><tr><th>Kênh</th><th>Khu vực</th><th>#${esc(TG.T)}</th><th class="n">Video tuần này</th><th class="n">Tuần trước</th><th class="n">View tuần này</th><th class="n">Tuần trước</th><th class="n">± View</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="empty">Không có kênh.</td></tr>'}</tbody></table></div>
  <div class="card"><h2>${fol?'Top follower':'Top view tuần'}</h2><div class="rows">${rank||'<p class="empty">Chưa có dữ liệu.</p>'}</div></div></div>`;
 }
 
@@ -777,6 +785,7 @@ $('#m').addEventListener('click',async e=>{const b=e.target.closest('button');if
  else if(b.dataset.kg){kg=b.dataset.kg;ks='';kcd='';LS.set('mb1-kg',kg);render()}
  else if(b.dataset.ks){ks=b.dataset.ks;kcd='';LS.set('mb1-ks',ks);render()}
  else if(b.dataset.mrs){mrs=b.dataset.mrs;render()}
+ else if(b.dataset.ktag!==undefined){ktag=b.dataset.ktag;render()}
  else if(b.dataset.pgp){pgp=+b.dataset.pgp;render()}
  else if(b.dataset.pwd){$('#pw').click()}
  else if(b.dataset.trd!==undefined){ftr=b.dataset.trd;const t=S.trainers[ftr];if(t&&t.area&&(!me||me.role==='Leader'))area=t.area;LS.set('mb1-area',area);LS.set('mb1-f',JSON.stringify({ftr,fst,fch}));otb='kpi';kg='nb';ks='kpi';location.hash='#kpi'}
