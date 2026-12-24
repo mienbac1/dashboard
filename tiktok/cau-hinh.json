@@ -8,5 +8,8 @@
   "nguongCao": 1000,
   "nguongThap": 300,
   "linkHuongDan": "https://mrdt1988.github.io/dashboard-phu-kien/video-pg.html?v=4",
-  "tinhTatCa": true
+  "tinhTatCa": true,
+  "theoDoiTag": [
+    "VOR17"
+  ]
 }
