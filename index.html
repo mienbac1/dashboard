@@ -628,7 +628,7 @@ function vCampaign(cds){
 function vOtr(only){
  const O=S.okpi,AR=[['bn','Bắc Ninh'],['lc','Lào Cai'],['vt','Việt Trì']].filter(([k])=>!area||k===area);
  const ks=Object.values(O).filter(x=>x.month&&/^k\d/.test(x.id)).sort((a,b)=>b.month.localeCompare(a.month));
- const fm=O.fm6,a2=O.a2o2,tt=O.tt,ds=O.dash,s5=O.s5,sh=O.shop,dt=O.dt18;
+ const fm=O.fm6,a2=O.a2o3||O.a2o2,tt=O.tt,ds=O.dash,s5=O.s5,sh=O.shop,dt=O.dt26||O.dt18;
  if(!ks.length&&!fm&&!a2&&!ds)return `<h1>otraining</h1><div class="card"><p class="empty">Chưa có dữ liệu otraining.</p></div>`;
  const k=ks.find(x=>x.month===okm)||ks[0],mon=m=>String(m).split('-').reverse().join('/'),n1=v=>String(v).replace('.',',');
  const trA=id=>S.trainers[id]?.area||'';
